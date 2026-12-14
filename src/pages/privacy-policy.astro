@@ -1,0 +1,41 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Privacy Policy — Gloss Gallery"
+  description="How Gloss Gallery handles data, Google sign-in, analytics, newsletters, and affiliate links."
+>
+  <article class="mx-auto max-w-3xl px-4 py-12 sm:px-6 space-y-6">
+    <h1 class="font-display text-3xl font-semibold sm:text-4xl">Privacy Policy</h1>
+    <p class="text-sm text-[#1A1C22]/70 dark:text-[#F2F0EB]/70">Last updated: December 2026</p>
+
+    <section class="space-y-2">
+      <h2 class="font-display text-xl font-semibold">1. Google Sign-In & Wishlists</h2>
+      <p class="text-sm leading-relaxed text-[#1A1C22]/80 dark:text-[#F2F0EB]/80">
+        You can browse and save wishlist items locally in your browser without creating an account. If you choose to sign in with Google via Firebase Authentication, we store your saved wishlist items in Firebase Firestore tied to your account ID so your favorites stay synced across devices.
+      </p>
+    </section>
+
+    <section class="space-y-2">
+      <h2 class="font-display text-xl font-semibold">2. Privacy-Friendly Analytics</h2>
+      <p class="text-sm leading-relaxed text-[#1A1C22]/80 dark:text-[#F2F0EB]/80">
+        We use Cloudflare Web Analytics to understand overall visitor traffic and popular pages. Cloudflare Web Analytics does not use invasive cross-site tracking cookies or collect personal profiles.
+      </p>
+    </section>
+
+    <section class="space-y-2">
+      <h2 class="font-display text-xl font-semibold">3. Newsletter</h2>
+      <p class="text-sm leading-relaxed text-[#1A1C22]/80 dark:text-[#F2F0EB]/80">
+        If you subscribe to our newsletter (powered by MailerLite), your email address is used solely to send curated Gloss Gallery updates and links back to our website. You can unsubscribe at any time using the link in any email.
+      </p>
+    </section>
+
+    <section class="space-y-2">
+      <h2 class="font-display text-xl font-semibold">4. Affiliate Links</h2>
+      <p class="text-sm leading-relaxed text-[#1A1C22]/80 dark:text-[#F2F0EB]/80">
+        Outbound product links redirect to Amazon.com (and regional Amazon storefronts via OneLink). Once you leave Gloss Gallery, Amazon's own privacy policy and cookie practices apply.
+      </p>
+    </section>
+  </article>
+</BaseLayout>

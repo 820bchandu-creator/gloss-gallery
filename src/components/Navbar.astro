@@ -1,0 +1,267 @@
+---
+import { Search, Heart, Sun, Moon, Menu, X, ChevronDown, Sparkles } from 'lucide-astro';
+import { CATEGORIES } from '@/types/product';
+import { slugifyCategory } from '@/lib/products';
+
+const pinterestUrl = import.meta.env.PUBLIC_PINTEREST_URL || 'https://www.pinterest.com/';
+---
+
+<header class="sticky top-0 z-40 border-b border-black/10 bg-[#FAF8F4]/95 backdrop-blur-md transition-colors dark:border-white/10 dark:bg-[#0F1115]/95">
+  <!-- Row 1 -->
+  <div class="mx-auto max-w-7xl px-4 sm:px-6">
+    <div class="flex h-16 items-center justify-between gap-3">
+      <!-- Left: Mobile Hamburger + Logo -->
+      <div class="flex items-center gap-2">
+        <button
+          id="mobile-menu-open"
+          type="button"
+          aria-label="Open navigation menu"
+          class="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-black/10 text-[#1A1C22] hover:bg-black/5 lg:hidden dark:border-white/10 dark:text-[#F2F0EB] dark:hover:bg-white/5"
+        >
+          <Menu class="h-5 w-5" />
+        </button>
+
+        <a href="/" class="flex items-center gap-2.5 shrink-0 group">
+          <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-[#E8C9A0] text-[#1A1C22] shadow-sm transition-transform group-hover:scale-105">
+            <Sparkles class="h-5 w-5" />
+          </span>
+          <span class="font-display text-xl font-semibold tracking-tight text-[#1A1C22] dark:text-[#F2F0EB] sm:text-2xl">
+            Gloss Gallery
+          </span>
+        </a>
+      </div>
+
+      <!-- Center: Desktop Search Bar -->
+      <form
+        action="/search"
+        method="get"
+        class="hidden flex-1 max-w-xl lg:flex items-center overflow-hidden rounded-xl border border-black/15 bg-white shadow-xs focus-within:ring-2 focus-within:ring-[#E8C9A0] dark:border-white/15 dark:bg-[#181B22]"
+      >
+        <label for="desktop-search-cat" class="sr-only">Category</label>
+        <select
+          id="desktop-search-cat"
+          name="category"
+          class="h-11 border-r border-black/10 bg-black/[0.03] px-3 py-2 text-xs font-medium leading-normal text-[#1A1C22] outline-none dark:border-white/10 dark:bg-white/[0.04] dark:text-[#F2F0EB]"
+        >
+          <option value="">All</option>
+          {CATEGORIES.map((cat) => (
+            <option value={cat}>{cat}</option>
+          ))}
+        </select>
+        <label for="desktop-search-q" class="sr-only">Search products</label>
+        <input
+          id="desktop-search-q"
+          name="q"
+          type="search"
+          placeholder="Search curated Amazon finds..."
+          class="h-11 flex-1 bg-transparent px-3.5 text-sm text-[#1A1C22] placeholder:text-[#1A1C22]/50 outline-none dark:text-[#F2F0EB] dark:placeholder:text-[#F2F0EB]/45"
+        />
+        <button
+          type="submit"
+          aria-label="Search"
+          class="flex h-11 items-center justify-center bg-[#E8C9A0] px-4 text-[#1A1C22] transition-colors hover:bg-[#DFBA88] cursor-pointer"
+        >
+          <Search class="h-4 w-4" />
+        </button>
+      </form>
+
+      <!-- Right: Theme Toggle, Wishlist, Pinterest Follow -->
+      <div class="flex items-center gap-1.5 sm:gap-2.5">
+        <button
+          id="theme-toggle"
+          type="button"
+          aria-label="Toggle dark and light mode"
+          class="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-black/10 text-[#1A1C22] transition-colors hover:bg-black/5 dark:border-white/10 dark:text-[#F2F0EB] dark:hover:bg-white/5 cursor-pointer"
+        >
+          <Sun class="hidden h-5 w-5 dark:block text-[#E8C9A0]" />
+          <Moon class="block h-5 w-5 dark:hidden text-[#4F6FAE]" />
+        </button>
+
+        <a
+          href="/wishlist"
+          aria-label="View saved wishlist"
+          class="relative inline-flex h-11 items-center gap-1.5 rounded-xl border border-black/10 px-3 text-sm font-medium text-[#1A1C22] transition-colors hover:bg-black/5 dark:border-white/10 dark:text-[#F2F0EB] dark:hover:bg-white/5"
+        >
+          <Heart class="h-5 w-5 text-[#E8C9A0]" />
+          <span class="hidden sm:inline">Wishlist</span>
+          <span
+            data-wishlist-count
+            class="inline-flex min-w-5 h-5 items-center justify-center rounded-full bg-[#E8C9A0] px-1.5 text-xs font-bold text-[#1A1C22]"
+          >
+            0
+          </span>
+        </a>
+
+        <a
+          href={pinterestUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="hidden sm:inline-flex h-11 items-center gap-1.5 rounded-xl bg-[#E8C9A0] px-3.5 text-xs font-semibold text-[#1A1C22] transition-colors hover:bg-[#DFBA88]"
+        >
+          <span>Follow on Pinterest</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Mobile Search Bar beneath logo -->
+    <form
+      action="/search"
+      method="get"
+      class="pb-3 lg:hidden"
+    >
+      <div class="flex items-center overflow-hidden rounded-xl border border-black/15 bg-white shadow-xs focus-within:ring-2 focus-within:ring-[#E8C9A0] dark:border-white/15 dark:bg-[#181B22]">
+        <label for="mobile-search-q" class="sr-only">Search products</label>
+        <input
+          id="mobile-search-q"
+          name="q"
+          type="search"
+          placeholder="Search curated Amazon finds..."
+          class="h-11 flex-1 bg-transparent px-3.5 text-sm text-[#1A1C22] placeholder:text-[#1A1C22]/50 outline-none dark:text-[#F2F0EB] dark:placeholder:text-[#F2F0EB]/45"
+        />
+        <button
+          type="submit"
+          aria-label="Search"
+          class="flex h-11 w-12 items-center justify-center bg-[#E8C9A0] text-[#1A1C22] hover:bg-[#DFBA88]"
+        >
+          <Search class="h-4 w-4" />
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Row 2: Desktop Category & Collection Bar -->
+  <nav
+    aria-label="Primary categories"
+    class="hidden border-t border-black/10 bg-black/[0.02] lg:block dark:border-white/10 dark:bg-white/[0.02]"
+  >
+    <div class="mx-auto flex max-w-7xl items-center gap-6 px-6 h-11 text-sm font-medium">
+      <!-- All Categories Dropdown -->
+      <div class="relative group">
+        <button
+          type="button"
+          class="inline-flex items-center gap-1 py-2 text-[#1A1C22] hover:text-[#4F6FAE] dark:text-[#F2F0EB] dark:hover:text-[#9BB8E8] cursor-pointer"
+        >
+          <Menu class="h-4 w-4" />
+          <span>All</span>
+          <ChevronDown class="h-3.5 w-3.5 opacity-70" />
+        </button>
+        <div class="invisible absolute left-0 top-full z-50 w-60 rounded-xl border border-black/10 bg-white p-2 opacity-0 shadow-xl transition-all group-hover:visible group-hover:opacity-100 dark:border-white/10 dark:bg-[#181B22]">
+          {CATEGORIES.map((cat) => (
+            <a
+              href={`/category/${slugifyCategory(cat)}`}
+              class="block rounded-lg px-3 py-2 text-sm text-[#1A1C22] hover:bg-black/5 dark:text-[#F2F0EB] dark:hover:bg-white/5"
+            >
+              {cat}
+            </a>
+          ))}
+        </div>
+      </div>
+
+      <a href="/collections/top-picks" class="text-[#1A1C22]/85 hover:text-[#4F6FAE] dark:text-[#F2F0EB]/85 dark:hover:text-[#9BB8E8]">
+        Top Picks
+      </a>
+      <a href="/collections/best-rated" class="text-[#1A1C22]/85 hover:text-[#4F6FAE] dark:text-[#F2F0EB]/85 dark:hover:text-[#9BB8E8]">
+        Best Rated
+      </a>
+      <a href="/collections/budget-picks" class="text-[#1A1C22]/85 hover:text-[#4F6FAE] dark:text-[#F2F0EB]/85 dark:hover:text-[#9BB8E8]">
+        Budget Picks
+      </a>
+      <a href="/collections/gift-ideas" class="text-[#1A1C22]/85 hover:text-[#4F6FAE] dark:text-[#F2F0EB]/85 dark:hover:text-[#9BB8E8]">
+        Gift Ideas
+      </a>
+      <a href="/about" class="text-[#1A1C22]/85 hover:text-[#4F6FAE] dark:text-[#F2F0EB]/85 dark:hover:text-[#9BB8E8]">
+        About
+      </a>
+    </div>
+  </nav>
+
+  <!-- Mobile Slide-out Drawer (outside header so backdrop-filter does not clip fixed height) -->
+</header>
+  <div
+    id="mobile-drawer"
+    class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-xs lg:hidden"
+    aria-hidden="true"
+  >
+    <div class="flex h-full w-80 max-w-[85vw] flex-col bg-[#FAF8F4] p-5 shadow-2xl dark:bg-[#0F1115]">
+      <div class="flex items-center justify-between border-b border-black/10 pb-4 dark:border-white/10">
+        <span class="font-display text-lg font-semibold text-[#1A1C22] dark:text-[#F2F0EB]">Menu</span>
+        <button
+          id="mobile-menu-close"
+          type="button"
+          aria-label="Close navigation menu"
+          class="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-black/10 dark:border-white/10"
+        >
+          <X class="h-5 w-5" />
+        </button>
+      </div>
+
+      <div class="mt-4 flex-1 space-y-6 overflow-y-auto">
+        <div>
+          <p class="mb-2 text-xs font-semibold uppercase tracking-wider text-[#4F6FAE] dark:text-[#9BB8E8]">
+            Collections
+          </p>
+          <div class="space-y-1">
+            <a href="/collections/top-picks" class="flex h-11 items-center rounded-lg px-3 text-sm font-medium hover:bg-black/5 dark:hover:bg-white/5">Top Picks</a>
+            <a href="/collections/best-rated" class="flex h-11 items-center rounded-lg px-3 text-sm font-medium hover:bg-black/5 dark:hover:bg-white/5">Best Rated</a>
+            <a href="/collections/budget-picks" class="flex h-11 items-center rounded-lg px-3 text-sm font-medium hover:bg-black/5 dark:hover:bg-white/5">Budget Picks</a>
+            <a href="/collections/gift-ideas" class="flex h-11 items-center rounded-lg px-3 text-sm font-medium hover:bg-black/5 dark:hover:bg-white/5">Gift Ideas</a>
+          </div>
+        </div>
+
+        <div>
+          <p class="mb-2 text-xs font-semibold uppercase tracking-wider text-[#4F6FAE] dark:text-[#9BB8E8]">
+            Categories
+          </p>
+          <div class="space-y-1">
+            {CATEGORIES.map((cat) => (
+              <a
+                href={`/category/${slugifyCategory(cat)}`}
+                class="flex h-11 items-center rounded-lg px-3 text-sm hover:bg-black/5 dark:hover:bg-white/5"
+              >
+                {cat}
+              </a>
+            ))}
+          </div>
+        </div>
+
+        <div class="border-t border-black/10 pt-4 dark:border-white/10">
+          <a href="/about" class="flex h-11 items-center rounded-lg px-3 text-sm hover:bg-black/5 dark:hover:bg-white/5">About Us</a>
+          <a
+            href={pinterestUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="mt-2 flex h-11 items-center justify-center rounded-xl bg-[#E8C9A0] text-sm font-semibold text-[#1A1C22]"
+          >
+            Follow on Pinterest
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const toggleBtn = document.getElementById('theme-toggle');
+  toggleBtn?.addEventListener('click', () => {
+    const isDark = document.documentElement.classList.toggle('dark');
+    localStorage.setItem('gloss_theme', isDark ? 'dark' : 'light');
+  });
+
+  const drawer = document.getElementById('mobile-drawer');
+  const openBtn = document.getElementById('mobile-menu-open');
+  const closeBtn = document.getElementById('mobile-menu-close');
+
+  openBtn?.addEventListener('click', () => {
+    drawer?.classList.remove('hidden');
+    drawer?.setAttribute('aria-hidden', 'false');
+  });
+
+  const closeDrawer = () => {
+    drawer?.classList.add('hidden');
+    drawer?.setAttribute('aria-hidden', 'true');
+  };
+
+  closeBtn?.addEventListener('click', closeDrawer);
+  drawer?.addEventListener('click', (e) => {
+    if (e.target === drawer) closeDrawer();
+  });
+</script>

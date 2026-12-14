@@ -1,0 +1,50 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import FilterSortGrid from '@/components/FilterSortGrid.astro';
+import { getVisibleProducts } from '@/lib/products';
+
+export async function getStaticPaths() {
+  const products = await getVisibleProducts();
+
+  return [
+    {
+      params: { collection: 'top-picks' },
+      props: {
+        title: 'Top Picks',
+        subtitle: "Editor's Picks and featured standouts across every category.",
+        products: products.filter((p) => p.badge === "Editor's Pick" || p.featured),
+      },
+    },
+    {
+      params: { collection: 'best-rated' },
+      props: {
+        title: 'Best Rated',
+        subtitle: 'Reader favorites and most-loved everyday essentials.',
+        products: products.filter((p) => p.badge === 'Top Rated'),
+      },
+    },
+    {
+      params: { collection: 'budget-picks' },
+      props: {
+        title: 'Budget Picks',
+        subtitle: 'Thoughtful finds under $25 that look and feel elevated.',
+        products: products.filter((p) => p.priceTier === 'Budget' || p.badge === 'Budget Pick'),
+      },
+    },
+    {
+      params: { collection: 'gift-ideas' },
+      props: {
+        title: 'Gift Ideas',
+        subtitle: 'Share-worthy presents for birthdays, housewarmings, and holidays.',
+        products: products.filter((p) => p.giftIdea || p.badge === 'Gift Idea'),
+      },
+    },
+  ];
+}
+
+const { title, subtitle, products } = Astro.props;
+---
+
+<BaseLayout title={`${title} — Gloss Gallery`} description={subtitle}>
+  <FilterSortGrid title={title} subtitle={subtitle} products={products} />
+</BaseLayout>

@@ -1,0 +1,560 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { BADGES, CATEGORIES, PRICE_TIERS } from '@/types/product';
+---
+
+<BaseLayout title="Admin — Gloss Gallery" noindex={true}>
+  <section class="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+    <!-- Auth Gate -->
+    <div id="admin-auth-gate" class="mx-auto max-w-md rounded-3xl border border-black/10 bg-white p-8 text-center shadow-sm dark:border-white/10 dark:bg-[#181B22]">
+      <h1 class="font-display text-2xl font-semibold">Gloss Gallery Admin</h1>
+      <p id="admin-auth-subtitle" class="mt-2 text-sm text-[#1A1C22]/75 dark:text-[#F2F0EB]/75">
+        Sign in with your authorized Google account to manage products and visitor suggestions.
+      </p>
+      <p id="admin-auth-error" class="mt-3 hidden rounded-xl bg-red-500/10 p-3 text-xs text-red-500"></p>
+      <button
+        id="admin-signin-btn"
+        type="button"
+        class="mt-6 h-12 w-full rounded-xl bg-[#E8C9A0] px-5 text-sm font-semibold text-[#1A1C22] hover:bg-[#DFBA88] cursor-pointer"
+      >
+        Sign in with Google
+      </button>
+    </div>
+
+    <!-- Admin Dashboard -->
+    <div id="admin-dashboard" class="hidden space-y-6">
+      <!-- Top Bar -->
+      <div class="flex flex-col gap-4 rounded-2xl border border-black/10 bg-white p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5 dark:border-white/10 dark:bg-[#181B22]">
+        <div>
+          <h1 class="font-display text-2xl font-semibold">Admin Dashboard</h1>
+          <p id="admin-user-email" class="text-xs text-[#4F6FAE] dark:text-[#9BB8E8]"></p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button
+            id="admin-deploy-btn"
+            type="button"
+            class="h-11 rounded-xl bg-[#E8C9A0] px-4 text-xs font-semibold text-[#1A1C22] hover:bg-[#DFBA88] cursor-pointer"
+          >
+            Update site now
+          </button>
+          <button
+            id="admin-export-btn"
+            type="button"
+            class="h-11 rounded-xl border border-black/15 px-4 text-xs font-medium hover:bg-black/5 dark:border-white/15 dark:hover:bg-white/5 cursor-pointer"
+          >
+            Export products (JSON)
+          </button>
+          <button
+            id="admin-signout-btn"
+            type="button"
+            class="h-11 rounded-xl border border-black/15 px-4 text-xs font-medium text-red-500 hover:bg-red-500/10 dark:border-white/15 cursor-pointer"
+          >
+            Sign out
+          </button>
+        </div>
+      </div>
+
+      <p id="admin-toast" class="hidden rounded-xl border border-[#E8C9A0]/50 bg-[#E8C9A0]/15 px-4 py-3 text-xs font-medium"></p>
+
+      <!-- Main Tabs -->
+      <div class="flex gap-2 border-b border-black/10 pb-3 dark:border-white/10">
+        <button
+          type="button"
+          data-admin-tab="products"
+          class="h-11 rounded-xl bg-[#E8C9A0] px-4 text-sm font-semibold text-[#1A1C22] cursor-pointer"
+        >
+          Products
+        </button>
+        <button
+          type="button"
+          data-admin-tab="suggestions"
+          class="inline-flex h-11 items-center gap-2 rounded-xl border border-black/15 px-4 text-sm font-medium dark:border-white/15 cursor-pointer"
+        >
+          <span>Suggestions Inbox</span>
+          <span id="suggestions-new-badge" class="rounded-full bg-[#E8C9A0] px-2 py-0.5 text-xs font-bold text-[#1A1C22]">0</span>
+        </button>
+      </div>
+
+      <!-- PRODUCTS TAB -->
+      <div id="tab-products" class="grid gap-8 lg:grid-cols-12">
+        <!-- Add / Edit Form -->
+        <form
+          id="product-form"
+          class="lg:col-span-5 space-y-4 rounded-2xl border border-black/10 bg-white p-5 dark:border-white/10 dark:bg-[#181B22]"
+        >
+          <div class="flex items-center justify-between">
+            <h2 id="form-heading" class="font-display text-xl font-semibold">Add Product</h2>
+            <button id="form-reset-btn" type="button" class="hidden text-xs text-[#4F6FAE] hover:underline dark:text-[#9BB8E8] cursor-pointer">
+              Cancel edit
+            </button>
+          </div>
+          <input type="hidden" id="prod-id" />
+
+          <div id="suggestion-prefill-note" class="hidden rounded-xl bg-[#9BB8E8]/15 p-3 text-xs text-[#4F6FAE] dark:text-[#9BB8E8]"></div>
+
+          <div>
+            <label for="prod-title" class="block text-xs font-medium mb-1">Title *</label>
+            <input id="prod-title" required class="h-11 w-full rounded-xl border border-black/15 bg-transparent px-3 text-sm dark:border-white/15" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="prod-slug" class="block text-xs font-medium mb-1">Slug *</label>
+              <input id="prod-slug" required class="h-11 w-full rounded-xl border border-black/15 bg-transparent px-3 text-sm dark:border-white/15" />
+            </div>
+            <div>
+              <label for="prod-category" class="block text-xs font-medium mb-1">Category *</label>
+              <select id="prod-category" class="h-11 w-full rounded-xl border border-black/15 bg-[#FAF8F4] px-3 text-sm dark:border-white/15 dark:bg-[#0F1115]">
+                {CATEGORIES.map((c) => <option value={c}>{c}</option>)}
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label for="prod-affiliate" class="block text-xs font-medium mb-1">Amazon SiteStripe Affiliate Link *</label>
+            <input id="prod-affiliate" type="url" required placeholder="https://amzn.to/..." class="h-11 w-full rounded-xl border border-black/15 bg-transparent px-3 text-sm dark:border-white/15" />
+          </div>
+
+          <div>
+            <label for="prod-images" class="block text-xs font-medium mb-1">SiteStripe Image URLs (one per line, 2+ recommended) *</label>
+            <textarea id="prod-images" rows="3" required placeholder="https://m.media-amazon.com/images/..." class="w-full rounded-xl border border-black/15 bg-transparent p-3 text-sm dark:border-white/15"></textarea>
+          </div>
+
+          <div>
+            <label for="prod-description" class="block text-xs font-medium mb-1">Short Description (your own words) *</label>
+            <textarea id="prod-description" rows="2" required class="w-full rounded-xl border border-black/15 bg-transparent p-3 text-sm dark:border-white/15"></textarea>
+          </div>
+
+          <div>
+            <label for="prod-why" class="block text-xs font-medium mb-1">Why We Picked It</label>
+            <textarea id="prod-why" rows="2" class="w-full rounded-xl border border-black/15 bg-transparent p-3 text-sm dark:border-white/15"></textarea>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="prod-pros" class="block text-xs font-medium mb-1">Pros (one per line)</label>
+              <textarea id="prod-pros" rows="3" class="w-full rounded-xl border border-black/15 bg-transparent p-3 text-xs dark:border-white/15"></textarea>
+            </div>
+            <div>
+              <label for="prod-cons" class="block text-xs font-medium mb-1">Cons (one per line)</label>
+              <textarea id="prod-cons" rows="3" class="w-full rounded-xl border border-black/15 bg-transparent p-3 text-xs dark:border-white/15"></textarea>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label for="prod-badge" class="block text-xs font-medium mb-1">Badge</label>
+              <select id="prod-badge" class="h-11 w-full rounded-xl border border-black/15 bg-[#FAF8F4] px-2 text-xs dark:border-white/15 dark:bg-[#0F1115]">
+                {BADGES.map((b) => <option value={b}>{b}</option>)}
+              </select>
+            </div>
+            <div>
+              <label for="prod-tier" class="block text-xs font-medium mb-1">Price Tier</label>
+              <select id="prod-tier" class="h-11 w-full rounded-xl border border-black/15 bg-[#FAF8F4] px-2 text-xs dark:border-white/15 dark:bg-[#0F1115]">
+                {PRICE_TIERS.map((t) => <option value={t}>{t}</option>)}
+              </select>
+            </div>
+            <div>
+              <label for="prod-rating" class="block text-xs font-medium mb-1">Rating Label</label>
+              <input id="prod-rating" placeholder="Editor Favorite" class="h-11 w-full rounded-xl border border-black/15 bg-transparent px-2 text-xs dark:border-white/15" />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-4 pt-1 text-xs">
+            <label class="inline-flex items-center gap-2 cursor-pointer">
+              <input id="prod-featured" type="checkbox" class="h-4 w-4 accent-[#E8C9A0]" /> Featured
+            </label>
+            <label class="inline-flex items-center gap-2 cursor-pointer">
+              <input id="prod-visible" type="checkbox" checked class="h-4 w-4 accent-[#E8C9A0]" /> Visible
+            </label>
+            <label class="inline-flex items-center gap-2 cursor-pointer">
+              <input id="prod-gift" type="checkbox" class="h-4 w-4 accent-[#E8C9A0]" /> Gift Idea
+            </label>
+          </div>
+
+          <button
+            type="submit"
+            id="prod-submit-btn"
+            class="h-12 w-full rounded-xl bg-[#E8C9A0] text-sm font-semibold text-[#1A1C22] hover:bg-[#DFBA88] cursor-pointer"
+          >
+            Save Product
+          </button>
+        </form>
+
+        <!-- Product List -->
+        <div class="lg:col-span-7 space-y-3">
+          <h2 class="font-display text-xl font-semibold">Products (<span id="admin-prod-count">0</span>)</h2>
+          <div id="admin-products-list" class="space-y-3"></div>
+        </div>
+      </div>
+
+      <!-- SUGGESTIONS TAB -->
+      <div id="tab-suggestions" class="hidden space-y-4">
+        <div class="flex gap-2">
+          <button type="button" data-sug-tab="amazon" class="h-10 rounded-xl bg-[#E8C9A0] px-4 text-xs font-semibold text-[#1A1C22] cursor-pointer">
+            Amazon
+          </button>
+          <button type="button" data-sug-tab="other" class="h-10 rounded-xl border border-black/15 px-4 text-xs font-medium dark:border-white/15 cursor-pointer">
+            Other
+          </button>
+        </div>
+        <div id="admin-suggestions-list" class="space-y-3"></div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import { onAuthStateChanged } from 'firebase/auth';
+  import { getFirebaseClient, isFirebaseConfigured } from '@/lib/firebase';
+  import {
+    deleteProductAdmin,
+    fetchAllProductsAdmin,
+    fetchSuggestionsAdmin,
+    isAuthorizedAdmin,
+    saveProductAdmin,
+    signInAdmin,
+    signOutAdmin,
+    toggleProductVisibilityAdmin,
+    triggerCloudflareDeploy,
+    updateSuggestionStatusAdmin,
+  } from '@/lib/admin';
+  import type { PriceTier, Product, ProductBadge, Suggestion, SuggestionPlatform } from '@/types/product';
+
+  const authGate = document.getElementById('admin-auth-gate');
+  const authSubtitle = document.getElementById('admin-auth-subtitle');
+  const authError = document.getElementById('admin-auth-error');
+  const signInBtn = document.getElementById('admin-signin-btn') as HTMLButtonElement | null;
+  const dashboard = document.getElementById('admin-dashboard');
+  const userEmailEl = document.getElementById('admin-user-email');
+  const toastEl = document.getElementById('admin-toast');
+
+  const tabBtns = document.querySelectorAll<HTMLButtonElement>('[data-admin-tab]');
+  const tabProducts = document.getElementById('tab-products');
+  const tabSuggestions = document.getElementById('tab-suggestions');
+
+  const prodForm = document.getElementById('product-form') as HTMLFormElement | null;
+  const prodListEl = document.getElementById('admin-products-list');
+  const prodCountEl = document.getElementById('admin-prod-count');
+  const formHeading = document.getElementById('form-heading');
+  const formResetBtn = document.getElementById('form-reset-btn');
+  const prefillNote = document.getElementById('suggestion-prefill-note');
+
+  const sugListEl = document.getElementById('admin-suggestions-list');
+  const sugBadgeEl = document.getElementById('suggestions-new-badge');
+  const sugTabBtns = document.querySelectorAll<HTMLButtonElement>('[data-sug-tab]');
+
+  let allProducts: Product[] = [];
+  let allSuggestions: Suggestion[] = [];
+  let activeSugPlatform: SuggestionPlatform = 'amazon';
+
+  function showToast(msg: string) {
+    if (!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.classList.remove('hidden');
+    setTimeout(() => toastEl.classList.add('hidden'), 4500);
+  }
+
+  function escapeHtml(text: string): string {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+  }
+
+  // Auto-slug from title
+  const titleInput = document.getElementById('prod-title') as HTMLInputElement | null;
+  const slugInput = document.getElementById('prod-slug') as HTMLInputElement | null;
+  const idInput = document.getElementById('prod-id') as HTMLInputElement | null;
+  titleInput?.addEventListener('input', () => {
+    if (!idInput?.value && slugInput) {
+      slugInput.value = titleInput.value
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '');
+    }
+  });
+
+  function resetForm() {
+    prodForm?.reset();
+    if (idInput) idInput.value = '';
+    if (formHeading) formHeading.textContent = 'Add Product';
+    formResetBtn?.classList.add('hidden');
+    prefillNote?.classList.add('hidden');
+    const vis = document.getElementById('prod-visible') as HTMLInputElement | null;
+    if (vis) vis.checked = true;
+  }
+
+  formResetBtn?.addEventListener('click', resetForm);
+
+  function renderProducts() {
+    if (!prodListEl || !prodCountEl) return;
+    prodCountEl.textContent = String(allProducts.length);
+
+    if (allProducts.length === 0) {
+      prodListEl.innerHTML = `<p class="rounded-2xl border border-black/10 p-6 text-sm opacity-70 dark:border-white/10">No products in Firestore yet. Add your first product using the form.</p>`;
+      return;
+    }
+
+    prodListEl.innerHTML = allProducts
+      .map(
+        (p) => `
+      <div class="flex flex-col gap-3 rounded-2xl border border-black/10 bg-white p-4 sm:flex-row sm:items-center sm:justify-between dark:border-white/10 dark:bg-[#181B22]">
+        <div class="flex items-center gap-3 min-w-0">
+          <img src="${escapeHtml(p.images[0] || '')}" alt="" class="h-14 w-14 shrink-0 rounded-xl object-cover bg-black/5" />
+          <div class="min-w-0">
+            <p class="truncate font-semibold text-sm">${escapeHtml(p.title)}</p>
+            <p class="text-xs opacity-70">${escapeHtml(p.category)} • ${p.visible ? 'Visible' : 'Hidden'}</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-2 shrink-0">
+          <button type="button" data-edit-id="${escapeHtml(p.id || '')}" class="h-9 rounded-lg border border-black/15 px-3 text-xs font-medium dark:border-white/15 cursor-pointer">Edit</button>
+          <button type="button" data-toggle-id="${escapeHtml(p.id || '')}" data-visible="${p.visible ? '1' : '0'}" class="h-9 rounded-lg border border-black/15 px-3 text-xs font-medium dark:border-white/15 cursor-pointer">${p.visible ? 'Hide' : 'Show'}</button>
+          <button type="button" data-delete-id="${escapeHtml(p.id || '')}" class="h-9 rounded-lg border border-red-500/30 px-3 text-xs font-medium text-red-500 cursor-pointer">Delete</button>
+        </div>
+      </div>`
+      )
+      .join('');
+  }
+
+  function renderSuggestions() {
+    if (!sugListEl || !sugBadgeEl) return;
+    const newCount = allSuggestions.filter((s) => s.status === 'new').length;
+    sugBadgeEl.textContent = String(newCount);
+
+    const filtered = allSuggestions.filter((s) => s.platform === activeSugPlatform);
+    if (filtered.length === 0) {
+      sugListEl.innerHTML = `<p class="rounded-2xl border border-black/10 p-6 text-sm opacity-70 dark:border-white/10">No ${activeSugPlatform} suggestions yet.</p>`;
+      return;
+    }
+
+    sugListEl.innerHTML = filtered
+      .map(
+        (s) => `
+      <div class="flex flex-col gap-3 rounded-2xl border border-black/10 bg-white p-4 sm:flex-row sm:items-center sm:justify-between dark:border-white/10 dark:bg-[#181B22]">
+        <div class="min-w-0 space-y-1">
+          <p class="truncate text-sm font-medium text-[#4F6FAE] dark:text-[#9BB8E8]">${escapeHtml(s.url)}</p>
+          <p class="text-xs opacity-70">${escapeHtml(s.platform.toUpperCase())} • ${new Date(s.createdAt).toLocaleDateString()} • Status: <strong>${escapeHtml(s.status)}</strong></p>
+        </div>
+        <div class="flex flex-wrap gap-2 shrink-0">
+          <a href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex h-9 items-center rounded-lg border border-black/15 px-3 text-xs dark:border-white/15">Open link</a>
+          <button type="button" data-sug-add="${escapeHtml(s.url)}" data-sug-platform="${escapeHtml(s.platform)}" class="h-9 rounded-lg bg-[#E8C9A0] px-3 text-xs font-semibold text-[#1A1C22] cursor-pointer">Add as product</button>
+          <button type="button" data-sug-status="added" data-sug-id="${escapeHtml(s.id || '')}" class="h-9 rounded-lg border border-black/15 px-3 text-xs dark:border-white/15 cursor-pointer">Mark as done</button>
+          <button type="button" data-sug-status="rejected" data-sug-id="${escapeHtml(s.id || '')}" class="h-9 rounded-lg border border-red-500/30 px-3 text-xs text-red-500 cursor-pointer">Reject</button>
+        </div>
+      </div>`
+      )
+      .join('');
+  }
+
+  async function loadDashboardData() {
+    [allProducts, allSuggestions] = await Promise.all([
+      fetchAllProductsAdmin(),
+      fetchSuggestionsAdmin(),
+    ]);
+    renderProducts();
+    renderSuggestions();
+  }
+
+  // Tab switching
+  tabBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.adminTab;
+      tabProducts?.classList.toggle('hidden', target !== 'products');
+      tabSuggestions?.classList.toggle('hidden', target !== 'suggestions');
+      tabBtns.forEach((b) => {
+        const active = b.dataset.adminTab === target;
+        b.classList.toggle('bg-[#E8C9A0]', active);
+        b.classList.toggle('text-[#1A1C22]', active);
+        b.classList.toggle('font-semibold', active);
+        b.classList.toggle('border', !active);
+      });
+    });
+  });
+
+  sugTabBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeSugPlatform = (btn.dataset.sugTab as SuggestionPlatform) || 'amazon';
+      sugTabBtns.forEach((b) => {
+        const active = b.dataset.sugTab === activeSugPlatform;
+        b.classList.toggle('bg-[#E8C9A0]', active);
+        b.classList.toggle('text-[#1A1C22]', active);
+        b.classList.toggle('font-semibold', active);
+        b.classList.toggle('border', !active);
+      });
+      renderSuggestions();
+    });
+  });
+
+  // Save product
+  prodForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const val = (id: string) => (document.getElementById(id) as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement).value.trim();
+    const checked = (id: string) => (document.getElementById(id) as HTMLInputElement).checked;
+    const lines = (id: string) => val(id).split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+
+    const payload: Omit<Product, 'id'> = {
+      title: val('prod-title'),
+      slug: val('prod-slug'),
+      category: val('prod-category'),
+      affiliateLink: val('prod-affiliate'),
+      images: lines('prod-images'),
+      description: val('prod-description'),
+      whyWePicked: val('prod-why'),
+      pros: lines('prod-pros'),
+      cons: lines('prod-cons'),
+      badge: val('prod-badge') as ProductBadge,
+      priceTier: val('prod-tier') as PriceTier,
+      ratingLabel: val('prod-rating'),
+      featured: checked('prod-featured'),
+      visible: checked('prod-visible'),
+      giftIdea: checked('prod-gift'),
+      dateAdded: new Date().toISOString(),
+    };
+
+    try {
+      await saveProductAdmin(payload, idInput?.value || undefined);
+      showToast('Product saved to Firestore!');
+      resetForm();
+      await loadDashboardData();
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Failed to save product.');
+    }
+  });
+
+  // Product list actions
+  prodListEl?.addEventListener('click', async (e) => {
+    const target = e.target as HTMLElement;
+    const editId = target.dataset.editId;
+    const toggleId = target.dataset.toggleId;
+    const deleteId = target.dataset.deleteId;
+
+    if (editId) {
+      const p = allProducts.find((item) => item.id === editId);
+      if (!p) return;
+      const setVal = (id: string, v: string) => ((document.getElementById(id) as HTMLInputElement).value = v);
+      const setChk = (id: string, v: boolean) => ((document.getElementById(id) as HTMLInputElement).checked = v);
+      setVal('prod-id', p.id || '');
+      setVal('prod-title', p.title);
+      setVal('prod-slug', p.slug);
+      setVal('prod-category', p.category);
+      setVal('prod-affiliate', p.affiliateLink);
+      setVal('prod-images', p.images.join('\n'));
+      setVal('prod-description', p.description);
+      setVal('prod-why', p.whyWePicked);
+      setVal('prod-pros', p.pros.join('\n'));
+      setVal('prod-cons', p.cons.join('\n'));
+      setVal('prod-badge', p.badge);
+      setVal('prod-tier', p.priceTier);
+      setVal('prod-rating', p.ratingLabel);
+      setChk('prod-featured', p.featured);
+      setChk('prod-visible', p.visible);
+      setChk('prod-gift', p.giftIdea);
+      if (formHeading) formHeading.textContent = 'Edit Product';
+      formResetBtn?.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (toggleId) {
+      const currentlyVisible = target.dataset.visible === '1';
+      await toggleProductVisibilityAdmin(toggleId, !currentlyVisible);
+      await loadDashboardData();
+    } else if (deleteId) {
+      if (confirm('Delete this product permanently?')) {
+        await deleteProductAdmin(deleteId);
+        showToast('Product deleted.');
+        await loadDashboardData();
+      }
+    }
+  });
+
+  // Suggestion actions
+  sugListEl?.addEventListener('click', async (e) => {
+    const target = e.target as HTMLElement;
+    const addUrl = target.dataset.sugAdd;
+    const platform = target.dataset.sugPlatform;
+    const status = target.dataset.sugStatus as 'added' | 'rejected' | undefined;
+    const sugId = target.dataset.sugId;
+
+    if (addUrl) {
+      resetForm();
+      const affInput = document.getElementById('prod-affiliate') as HTMLInputElement | null;
+      if (platform === 'amazon' && affInput) {
+        affInput.value = addUrl;
+      }
+      if (prefillNote) {
+        prefillNote.textContent =
+          platform === 'amazon'
+            ? `Suggested link pre-filled. Replace with your SiteStripe affiliate link before saving.`
+            : `Suggested reference (${addUrl}). Find a matching item on Amazon and paste your SiteStripe link below.`;
+        prefillNote.classList.remove('hidden');
+      }
+      document.querySelector<HTMLButtonElement>('[data-admin-tab="products"]')?.click();
+    } else if (status && sugId) {
+      await updateSuggestionStatusAdmin(sugId, status);
+      await loadDashboardData();
+    }
+  });
+
+  // Export JSON
+  document.getElementById('admin-export-btn')?.addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(allProducts, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `gloss-gallery-products-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  // Update site now
+  document.getElementById('admin-deploy-btn')?.addEventListener('click', async () => {
+    let hook = import.meta.env.PUBLIC_CLOUDFLARE_DEPLOY_HOOK || localStorage.getItem('gloss_cf_deploy_hook') || '';
+    if (!hook) {
+      const entered = prompt('Paste your Cloudflare Pages Deploy Hook URL (saved locally in this browser):');
+      if (!entered) return;
+      hook = entered.trim();
+      localStorage.setItem('gloss_cf_deploy_hook', hook);
+    }
+    try {
+      await triggerCloudflareDeploy(hook);
+      showToast('Site rebuild triggered on Cloudflare Pages!');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Deploy trigger failed.');
+    }
+  });
+
+  // Auth lifecycle
+  if (!isFirebaseConfigured) {
+    if (authSubtitle) {
+      authSubtitle.textContent = 'Firebase is not configured yet. Add your Firebase keys and PUBLIC_ADMIN_EMAIL to .env to unlock /admin.';
+    }
+    if (signInBtn) signInBtn.disabled = true;
+  } else {
+    const { auth } = getFirebaseClient();
+    if (auth) {
+      onAuthStateChanged(auth, async (user) => {
+        if (user && isAuthorizedAdmin(user.email)) {
+          authGate?.classList.add('hidden');
+          dashboard?.classList.remove('hidden');
+          if (userEmailEl) userEmailEl.textContent = `Signed in as ${user.email}`;
+          await loadDashboardData();
+        } else {
+          authGate?.classList.remove('hidden');
+          dashboard?.classList.add('hidden');
+        }
+      });
+    }
+  }
+
+  signInBtn?.addEventListener('click', async () => {
+    try {
+      authError?.classList.add('hidden');
+      await signInAdmin();
+    } catch (err) {
+      if (authError) {
+        authError.textContent = err instanceof Error ? err.message : 'Sign-in failed.';
+        authError.classList.remove('hidden');
+      }
+    }
+  });
+
+  document.getElementById('admin-signout-btn')?.addEventListener('click', signOutAdmin);
+</script>

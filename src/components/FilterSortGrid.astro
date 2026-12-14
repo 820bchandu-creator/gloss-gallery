@@ -1,0 +1,123 @@
+---
+import ProductCard from '@/components/ProductCard.astro';
+import type { Product } from '@/types/product';
+
+interface Props {
+  title: string;
+  subtitle?: string;
+  products: Product[];
+}
+
+const { title, subtitle, products } = Astro.props;
+---
+
+<section class="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10">
+  <div class="mb-6 flex flex-col gap-4 border-b border-black/10 pb-6 sm:flex-row sm:items-end sm:justify-between dark:border-white/10">
+    <div>
+      <h1 class="font-display text-3xl font-semibold text-[#1A1C22] dark:text-[#F2F0EB]">{title}</h1>
+      {subtitle && (
+        <p class="mt-1 text-sm text-[#1A1C22]/70 dark:text-[#F2F0EB]/70">{subtitle}</p>
+      )}
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2.5">
+      <label for="filter-badge" class="sr-only">Filter by badge</label>
+      <select
+        id="filter-badge"
+        class="h-10 rounded-xl border border-black/15 bg-white px-3 text-xs font-medium text-[#1A1C22] outline-none dark:border-white/15 dark:bg-[#181B22] dark:text-[#F2F0EB]"
+      >
+        <option value="all">All Badges</option>
+        <option value="Editor's Pick">Editor's Pick</option>
+        <option value="Top Rated">Top Rated</option>
+        <option value="Budget Pick">Budget Pick</option>
+        <option value="Gift Idea">Gift Idea</option>
+      </select>
+
+      <label for="filter-tier" class="sr-only">Filter by price tier</label>
+      <select
+        id="filter-tier"
+        class="h-10 rounded-xl border border-black/15 bg-white px-3 text-xs font-medium text-[#1A1C22] outline-none dark:border-white/15 dark:bg-[#181B22] dark:text-[#F2F0EB]"
+      >
+        <option value="all">All Tiers</option>
+        <option value="Budget">Budget</option>
+        <option value="Mid">Mid</option>
+        <option value="Premium">Premium</option>
+      </select>
+
+      <label for="sort-select" class="sr-only">Sort products</label>
+      <select
+        id="sort-select"
+        class="h-10 rounded-xl border border-black/15 bg-white px-3 text-xs font-medium text-[#1A1C22] outline-none dark:border-white/15 dark:bg-[#181B22] dark:text-[#F2F0EB]"
+      >
+        <option value="newest">Newest First</option>
+        <option value="az">Title: A–Z</option>
+        <option value="za">Title: Z–A</option>
+      </select>
+    </div>
+  </div>
+
+  {products.length === 0 ? (
+    <div class="rounded-2xl border border-black/10 bg-white p-12 text-center dark:border-white/10 dark:bg-[#181B22]">
+      <p class="font-display text-xl font-semibold">No products found here yet.</p>
+      <p class="mt-2 text-sm text-[#1A1C22]/70 dark:text-[#F2F0EB]/70">
+        Check back soon — new curated finds are added regularly.
+      </p>
+      <a
+        href="/"
+        class="mt-5 inline-flex h-11 items-center rounded-xl bg-[#E8C9A0] px-5 text-sm font-semibold text-[#1A1C22]"
+      >
+        Back to Home
+      </a>
+    </div>
+  ) : (
+    <>
+      <div
+        id="filterable-grid"
+        class="grid grid-cols-2 gap-3.5 sm:gap-5 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5"
+      >
+        {products.map((p) => <ProductCard product={p} />)}
+      </div>
+      <p id="filter-empty" class="mt-8 hidden text-center text-sm text-[#1A1C22]/70 dark:text-[#F2F0EB]/70">
+        No products match the selected filters.
+      </p>
+    </>
+  )}
+</section>
+
+<script>
+  const grid = document.getElementById('filterable-grid');
+  const badgeSelect = document.getElementById('filter-badge') as HTMLSelectElement | null;
+  const tierSelect = document.getElementById('filter-tier') as HTMLSelectElement | null;
+  const sortSelect = document.getElementById('sort-select') as HTMLSelectElement | null;
+  const emptyMsg = document.getElementById('filter-empty');
+
+  function applyFiltersAndSort() {
+    if (!grid) return;
+    const cards = Array.from(grid.querySelectorAll<HTMLElement>('[data-product-card]'));
+    const badge = badgeSelect?.value || 'all';
+    const tier = tierSelect?.value || 'all';
+    const sort = sortSelect?.value || 'newest';
+
+    cards.sort((a, b) => {
+      if (sort === 'az') return (a.dataset.title || '').localeCompare(b.dataset.title || '');
+      if (sort === 'za') return (b.dataset.title || '').localeCompare(a.dataset.title || '');
+      return new Date(b.dataset.date || 0).getTime() - new Date(a.dataset.date || 0).getTime();
+    });
+
+    let visibleCount = 0;
+    for (const card of cards) {
+      const matchBadge = badge === 'all' || card.dataset.badge === badge;
+      const matchTier = tier === 'all' || card.dataset.priceTier === tier;
+      const show = matchBadge && matchTier;
+      card.classList.toggle('hidden', !show);
+      if (show) visibleCount += 1;
+      grid.appendChild(card);
+    }
+
+    emptyMsg?.classList.toggle('hidden', visibleCount > 0);
+  }
+
+  badgeSelect?.addEventListener('change', applyFiltersAndSort);
+  tierSelect?.addEventListener('change', applyFiltersAndSort);
+  sortSelect?.addEventListener('change', applyFiltersAndSort);
+</script>

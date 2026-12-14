@@ -1,0 +1,180 @@
+---
+const pinterestUrl = import.meta.env.PUBLIC_PINTEREST_URL || 'https://www.pinterest.com/';
+const contactEmail = import.meta.env.PUBLIC_CONTACT_EMAIL || 'hello@glossgallery.example';
+---
+
+<footer class="mt-20 border-t border-black/10 bg-white/60 dark:border-white/10 dark:bg-[#181B22]/60">
+  <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6">
+    <div class="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
+      <!-- Brand & Disclosure -->
+      <div class="space-y-3">
+        <a href="/" class="font-display text-xl font-semibold text-[#1A1C22] dark:text-[#F2F0EB]">
+          Gloss Gallery
+        </a>
+        <p class="text-sm leading-relaxed text-[#1A1C22]/75 dark:text-[#F2F0EB]/75">
+          Curated, aesthetic finds across home, beauty, tech, and everyday lifestyle — handpicked with care.
+        </p>
+        <div class="flex items-center gap-3 pt-1">
+          <a
+            href={pinterestUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex h-10 items-center rounded-lg border border-black/10 px-3 text-xs font-medium text-[#4F6FAE] hover:bg-black/5 dark:border-white/10 dark:text-[#9BB8E8] dark:hover:bg-white/5"
+          >
+            Pinterest
+          </a>
+          <a
+            href={`mailto:${contactEmail}`}
+            class="inline-flex h-10 items-center rounded-lg border border-black/10 px-3 text-xs font-medium text-[#4F6FAE] hover:bg-black/5 dark:border-white/10 dark:text-[#9BB8E8] dark:hover:bg-white/5"
+          >
+            Email Us
+          </a>
+        </div>
+      </div>
+
+      <!-- Information Links -->
+      <div>
+        <h3 class="mb-3 text-sm font-semibold uppercase tracking-wider text-[#1A1C22] dark:text-[#F2F0EB]">
+          Information
+        </h3>
+        <ul class="space-y-2 text-sm text-[#1A1C22]/80 dark:text-[#F2F0EB]/80">
+          <li><a href="/about" class="hover:text-[#4F6FAE] dark:hover:text-[#9BB8E8]">About Us</a></li>
+          <li><a href="/affiliate-disclosure" class="hover:text-[#4F6FAE] dark:hover:text-[#9BB8E8]">Affiliate Disclosure</a></li>
+          <li><a href="/privacy-policy" class="hover:text-[#4F6FAE] dark:hover:text-[#9BB8E8]">Privacy Policy</a></li>
+          <li><a href="/faq" class="hover:text-[#4F6FAE] dark:hover:text-[#9BB8E8]">FAQ</a></li>
+          <li><a href="/contact" class="hover:text-[#4F6FAE] dark:hover:text-[#9BB8E8]">Contact</a></li>
+        </ul>
+      </div>
+
+      <!-- Newsletter Box (MailerLite Embed Placeholder) -->
+      <div>
+        <h3 class="mb-3 text-sm font-semibold uppercase tracking-wider text-[#1A1C22] dark:text-[#F2F0EB]">
+          Weekly Curated Picks
+        </h3>
+        <p class="mb-3 text-xs text-[#1A1C22]/70 dark:text-[#F2F0EB]/70">
+          Get our newest finds delivered to your inbox. (Newsletter links always point to Gloss Gallery pages.)
+        </p>
+        <!-- Replace the form below with your MailerLite Universal/Embed snippet when ready -->
+        <form id="newsletter-placeholder-form" class="space-y-2">
+          <label for="newsletter-email" class="sr-only">Email address</label>
+          <input
+            id="newsletter-email"
+            type="email"
+            required
+            placeholder="you@example.com"
+            class="h-11 w-full rounded-xl border border-black/15 bg-white px-3 text-sm text-[#1A1C22] outline-none focus:ring-2 focus:ring-[#E8C9A0] dark:border-white/15 dark:bg-[#0F1115] dark:text-[#F2F0EB]"
+          />
+          <button
+            type="submit"
+            class="h-11 w-full rounded-xl bg-[#E8C9A0] px-4 text-sm font-semibold text-[#1A1C22] transition-colors hover:bg-[#DFBA88] cursor-pointer"
+          >
+            Subscribe
+          </button>
+          <p id="newsletter-status" class="hidden text-xs text-[#4F6FAE] dark:text-[#9BB8E8]"></p>
+        </form>
+      </div>
+
+      <!-- Suggest a Product Form -->
+      <div>
+        <h3 class="mb-3 text-sm font-semibold uppercase tracking-wider text-[#1A1C22] dark:text-[#F2F0EB]">
+          Suggest a Product
+        </h3>
+        <p class="mb-3 text-xs text-[#1A1C22]/70 dark:text-[#F2F0EB]/70">
+          Spotted something we should review? Send the link to our editors.
+        </p>
+        <form id="suggest-product-form" class="space-y-2" novalidate>
+          <label for="suggest-url" class="sr-only">Product link</label>
+          <input
+            id="suggest-url"
+            name="url"
+            type="url"
+            maxlength="500"
+            required
+            placeholder="https://www.amazon.com/dp/..."
+            class="h-11 w-full rounded-xl border border-black/15 bg-white px-3 text-sm text-[#1A1C22] outline-none focus:ring-2 focus:ring-[#E8C9A0] dark:border-white/15 dark:bg-[#0F1115] dark:text-[#F2F0EB]"
+          />
+          <div class="flex gap-2">
+            <label for="suggest-platform" class="sr-only">Platform</label>
+            <select
+              id="suggest-platform"
+              name="platform"
+              class="h-11 rounded-xl border border-black/15 bg-white px-3 py-2 text-xs font-medium leading-normal text-[#1A1C22] outline-none dark:border-white/15 dark:bg-[#0F1115] dark:text-[#F2F0EB]"
+            >
+              <option value="amazon">Amazon</option>
+              <option value="other">Other platform</option>
+            </select>
+            <button
+              type="submit"
+              id="suggest-submit-btn"
+              class="h-11 flex-1 rounded-xl bg-[#E8C9A0] px-4 text-sm font-semibold text-[#1A1C22] transition-colors hover:bg-[#DFBA88] cursor-pointer"
+            >
+              Submit
+            </button>
+          </div>
+          <p id="suggest-feedback" class="hidden text-xs"></p>
+        </form>
+      </div>
+    </div>
+
+    <!-- Mandatory Amazon Associate Disclosure -->
+    <div class="mt-10 border-t border-black/10 pt-6 text-center text-xs text-[#1A1C22]/70 dark:border-white/10 dark:text-[#F2F0EB]/70 space-y-1">
+      <p class="font-medium text-[#1A1C22] dark:text-[#F2F0EB]">
+        As an Amazon Associate I earn from qualifying purchases.
+      </p>
+      <p>&copy; {new Date().getFullYear()} Gloss Gallery. All rights reserved.</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+  import { submitProductSuggestion } from '@/lib/suggestions';
+  import type { SuggestionPlatform } from '@/types/product';
+
+  const nlForm = document.getElementById('newsletter-placeholder-form') as HTMLFormElement | null;
+  const nlStatus = document.getElementById('newsletter-status');
+  nlForm?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (nlStatus) {
+      nlStatus.textContent = 'Connect your MailerLite embed form in Footer.astro to activate live signups.';
+      nlStatus.classList.remove('hidden');
+    }
+    nlForm.reset();
+  });
+
+  const suggestForm = document.getElementById('suggest-product-form') as HTMLFormElement | null;
+  const urlInput = document.getElementById('suggest-url') as HTMLInputElement | null;
+  const platformSelect = document.getElementById('suggest-platform') as HTMLSelectElement | null;
+  const feedbackEl = document.getElementById('suggest-feedback');
+  const submitBtn = document.getElementById('suggest-submit-btn') as HTMLButtonElement | null;
+
+  suggestForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!urlInput || !platformSelect || !feedbackEl || !submitBtn) return;
+
+    feedbackEl.classList.remove('hidden', 'text-red-500', 'text-[#4F6FAE]', 'dark:text-[#9BB8E8]');
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Sending...';
+
+    try {
+      const res = await submitProductSuggestion(
+        urlInput.value,
+        platformSelect.value as SuggestionPlatform
+      );
+
+      if (res.ok) {
+        feedbackEl.textContent = "Thanks, we'll check it out!";
+        feedbackEl.classList.add('text-[#4F6FAE]', 'dark:text-[#9BB8E8]');
+        suggestForm.reset();
+      } else {
+        feedbackEl.textContent = res.error || 'Could not submit suggestion.';
+        feedbackEl.classList.add('text-red-500');
+      }
+    } catch {
+      feedbackEl.textContent = 'Network error. Please try again shortly.';
+      feedbackEl.classList.add('text-red-500');
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Submit';
+    }
+  });
+</script>

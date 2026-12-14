@@ -1,0 +1,61 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Search — Gloss Gallery"
+  description="Search curated Amazon finds across home, beauty, tech, and lifestyle."
+  noindex={true}
+>
+  <section class="mx-auto max-w-4xl px-4 py-10 sm:px-6">
+    <h1 class="font-display text-3xl font-semibold text-[#1A1C22] dark:text-[#F2F0EB]">
+      Search Finds
+    </h1>
+    <p class="mt-1 text-sm text-[#1A1C22]/70 dark:text-[#F2F0EB]/70">
+      Instant search across all curated products.
+    </p>
+
+    <div id="pagefind-search" class="mt-6"></div>
+    <p id="pagefind-fallback" class="mt-4 hidden text-xs text-[#1A1C22]/60 dark:text-[#F2F0EB]/60">
+      Search index is generated during production build (<code>npm run build</code>).
+    </p>
+  </section>
+</BaseLayout>
+
+<link rel="stylesheet" href="/pagefind/pagefind-ui.css" />
+<script is:inline>
+  window.addEventListener('DOMContentLoaded', function () {
+    var script = document.createElement('script');
+    script.src = '/pagefind/pagefind-ui.js';
+    script.onload = function () {
+      if (typeof window.PagefindUI !== 'function') return;
+      var ui = new window.PagefindUI({
+        element: '#pagefind-search',
+        showSubResults: true,
+        showImages: true,
+      });
+      var params = new URLSearchParams(window.location.search);
+      var q = params.get('q');
+      var cat = params.get('category');
+      var combined = [q, cat].filter(Boolean).join(' ').trim();
+      if (combined) {
+        ui.triggerSearch(combined);
+      }
+    };
+    script.onerror = function () {
+      var fb = document.getElementById('pagefind-fallback');
+      if (fb) fb.classList.remove('hidden');
+    };
+    document.body.appendChild(script);
+  });
+</script>
+
+<style is:global>
+  .dark {
+    --pagefind-ui-primary: #e8c9a0;
+    --pagefind-ui-text: #f2f0eb;
+    --pagefind-ui-background: #181b22;
+    --pagefind-ui-border: rgba(255, 255, 255, 0.12);
+    --pagefind-ui-tag: #181b22;
+  }
+</style>

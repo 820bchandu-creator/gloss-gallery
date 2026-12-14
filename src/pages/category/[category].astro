@@ -1,0 +1,32 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import FilterSortGrid from '@/components/FilterSortGrid.astro';
+import { getVisibleProducts, slugifyCategory } from '@/lib/products';
+import { CATEGORIES } from '@/types/product';
+
+export async function getStaticPaths() {
+  const products = await getVisibleProducts();
+  const categoryNames = Array.from(new Set([...CATEGORIES, ...products.map((p) => p.category)]));
+
+  return categoryNames.map((name) => ({
+    params: { category: slugifyCategory(name) },
+    props: {
+      categoryName: name,
+      products: products.filter((p) => slugifyCategory(p.category) === slugifyCategory(name)),
+    },
+  }));
+}
+
+const { categoryName, products } = Astro.props;
+---
+
+<BaseLayout
+  title={`${categoryName} — Gloss Gallery`}
+  description={`Browse curated ${categoryName} Amazon finds selected by Gloss Gallery.`}
+>
+  <FilterSortGrid
+    title={categoryName}
+    subtitle={`${products.length} curated ${products.length === 1 ? 'product' : 'products'} in ${categoryName}`}
+    products={products}
+  />
+</BaseLayout>
