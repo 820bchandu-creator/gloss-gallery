@@ -128,6 +128,9 @@ import { BADGES, CATEGORIES, PRICE_TIERS } from '@/types/product';
               </button>
               <span id="prod-upload-status" class="text-[11px] opacity-70">Auto-compressed for fast loading</span>
             </div>
+            <p class="mt-1.5 text-[11px] text-[#4F6FAE] dark:text-[#9BB8E8]">
+              Compliance note: Only upload your own original photos, graphics you created, or brand-authorized images (do not copy/re-upload images from Amazon listings).
+            </p>
             <div id="prod-image-previews" class="mt-3 grid grid-cols-4 gap-2"></div>
             <div class="mt-2 flex gap-2">
               <input
@@ -164,21 +167,6 @@ import { BADGES, CATEGORIES, PRICE_TIERS } from '@/types/product';
             <div>
               <label for="prod-cons" class="block text-xs font-medium mb-1">Cons (one per line)</label>
               <textarea id="prod-cons" rows="3" class="w-full rounded-xl border border-black/15 bg-transparent p-3 text-xs dark:border-white/15"></textarea>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 gap-2 sm:grid-cols-3">
-            <div>
-              <label for="prod-price" class="block text-xs font-medium mb-1">Price (auto $)</label>
-              <input id="prod-price" placeholder="29.99" class="h-11 w-full rounded-xl border border-black/15 bg-transparent px-3 text-xs dark:border-white/15" />
-            </div>
-            <div>
-              <label for="prod-rating-value" class="block text-xs font-medium mb-1">Rating (auto ★)</label>
-              <input id="prod-rating-value" placeholder="4.7 (1,240)" class="h-11 w-full rounded-xl border border-black/15 bg-transparent px-3 text-xs dark:border-white/15" />
-            </div>
-            <div>
-              <label for="prod-price-updated" class="block text-xs font-medium mb-1">Price &amp; Rating Date</label>
-              <input id="prod-price-updated" type="date" class="h-11 w-full rounded-xl border border-black/15 bg-transparent px-3 text-xs dark:border-white/15" />
             </div>
           </div>
 
@@ -418,12 +406,6 @@ import { BADGES, CATEGORIES, PRICE_TIERS } from '@/types/product';
     }
   });
 
-  function setTodayDate() {
-    const dateInput = document.getElementById('prod-price-updated') as HTMLInputElement | null;
-    if (dateInput) dateInput.value = new Date().toISOString().slice(0, 10);
-  }
-  setTodayDate();
-
   function resetForm() {
     prodForm?.reset();
     if (idInput) idInput.value = '';
@@ -435,7 +417,6 @@ import { BADGES, CATEGORIES, PRICE_TIERS } from '@/types/product';
     currentImages = [];
     renderImagePreviews();
     if (uploadStatus) uploadStatus.textContent = 'Auto-compressed for fast loading';
-    setTodayDate();
   }
 
   formResetBtn?.addEventListener('click', resetForm);
@@ -457,7 +438,7 @@ import { BADGES, CATEGORIES, PRICE_TIERS } from '@/types/product';
           <img src="${escapeHtml(p.images[0] || '')}" alt="" class="h-14 w-14 shrink-0 rounded-xl object-cover bg-black/5" />
           <div class="min-w-0">
             <p class="truncate font-semibold text-sm">${escapeHtml(p.title)}</p>
-            <p class="text-xs opacity-70">${escapeHtml(p.category)} • ${p.visible ? 'Visible' : 'Hidden'}${p.price ? ` • ${escapeHtml(p.price)}` : ''}${p.rating ? ` • ${escapeHtml(p.rating)}` : ''}</p>
+            <p class="text-xs opacity-70">${escapeHtml(p.category)} • ${p.visible ? 'Visible' : 'Hidden'}</p>
           </div>
         </div>
         <div class="flex flex-wrap gap-2 shrink-0">
@@ -563,9 +544,6 @@ import { BADGES, CATEGORIES, PRICE_TIERS } from '@/types/product';
       cons: lines('prod-cons'),
       badge: val('prod-badge') as ProductBadge,
       priceTier: val('prod-tier') as PriceTier,
-      price: val('prod-price'),
-      rating: val('prod-rating-value'),
-      priceUpdatedAt: val('prod-price-updated') || new Date().toISOString().slice(0, 10),
       ratingLabel: val('prod-rating'),
       featured: checked('prod-featured'),
       visible: checked('prod-visible'),
@@ -614,9 +592,6 @@ import { BADGES, CATEGORIES, PRICE_TIERS } from '@/types/product';
       setVal('prod-cons', p.cons.join('\n'));
       setVal('prod-badge', p.badge);
       setVal('prod-tier', p.priceTier);
-      setVal('prod-price', p.price || '');
-      setVal('prod-rating-value', p.rating || '');
-      setVal('prod-price-updated', (p.priceUpdatedAt || p.dateAdded || '').slice(0, 10));
       setVal('prod-rating', p.ratingLabel);
       setChk('prod-featured', p.featured);
       setChk('prod-visible', p.visible);

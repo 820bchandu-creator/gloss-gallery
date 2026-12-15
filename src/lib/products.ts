@@ -50,9 +50,6 @@ function parseFirestoreDoc(doc: FirestoreDocument): Product | null {
     cons: readStringArray(f.cons),
     badge: (readString(f.badge, 'none') as ProductBadge) || 'none',
     priceTier: (readString(f.priceTier, 'Mid') as PriceTier) || 'Mid',
-    price: readString(f.price),
-    rating: readString(f.rating),
-    priceUpdatedAt: readString(f.priceUpdatedAt),
     ratingLabel: readString(f.ratingLabel),
     featured: readBool(f.featured, false),
     visible: readBool(f.visible, true),
@@ -121,41 +118,4 @@ export function getCategoriesFromProducts(products: Product[]): { name: string; 
     count: info.count,
     image: info.image,
   }));
-}
-
-export function formatPrice(raw?: string): string {
-  const trimmed = (raw || '').trim();
-  if (!trimmed) return '';
-  return trimmed.startsWith('$') ? trimmed : `$${trimmed}`;
-}
-
-export function formatRating(raw?: string): string {
-  const trimmed = (raw || '').trim();
-  if (!trimmed) return '';
-  if (trimmed.includes('★') || trimmed.includes('☆')) return trimmed;
-  const match = trimmed.match(/^([0-9]+(?:\.[0-9]+)?)(.*)$/);
-  if (match) {
-    const rest = match[2].trim();
-    return rest ? `${match[1]} ★ ${rest}` : `${match[1]} ★`;
-  }
-  return `${trimmed} ★`;
-}
-
-export function formatUpdatedDate(dateStr?: string): string {
-  if (!dateStr) return '';
-  const d = new Date(dateStr);
-  if (Number.isNaN(d.getTime())) return dateStr;
-  return d.toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' });
-}
-
-export function appendUtm(url: string, contentSlug: string): string {
-  try {
-    const parsed = new URL(url);
-    if (!parsed.searchParams.has('utm_source')) parsed.searchParams.set('utm_source', 'glossgallery');
-    if (!parsed.searchParams.has('utm_medium')) parsed.searchParams.set('utm_medium', 'affiliate');
-    if (!parsed.searchParams.has('utm_campaign')) parsed.searchParams.set('utm_campaign', contentSlug);
-    return parsed.toString();
-  } catch {
-    return url;
-  }
 }

@@ -20,9 +20,6 @@ export interface Product {
   cons: string[];
   badge: ProductBadge;
   priceTier: PriceTier;
-  price?: string;
-  rating?: string;
-  priceUpdatedAt?: string;
   ratingLabel: string;
   featured: boolean;
   visible: boolean;

@@ -27,7 +27,7 @@ export async function getStaticPaths() {
       params: { collection: 'budget-picks' },
       props: {
         title: 'Budget Picks',
-        subtitle: 'Thoughtful finds under $25 that look and feel elevated.',
+        subtitle: 'Thoughtful everyday value finds that look and feel elevated.',
         products: products.filter((p) => p.priceTier === 'Budget' || p.badge === 'Budget Pick'),
       },
     },
