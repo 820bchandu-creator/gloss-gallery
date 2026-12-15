@@ -16,7 +16,7 @@ const catalog = products.map((p) => ({
 
 <BaseLayout
   title="Your Wishlist — Gloss Gallery"
-  description="Your saved Gloss Gallery favorites, synced when you sign in with Google."
+  description="Your saved Gloss Gallery favorites."
   noindex={true}
 >
   <section class="mx-auto max-w-7xl px-4 py-10 sm:px-6">
@@ -26,7 +26,7 @@ const catalog = products.map((p) => ({
           Saved Wishlist
         </h1>
         <p id="wishlist-sync-status" class="mt-1 text-sm text-[#1A1C22]/70 dark:text-[#F2F0EB]/70">
-          Saved in this browser. Sign in with Google to sync across devices.
+          Sign in to view and save your favorite finds.
         </p>
       </div>
 
@@ -36,7 +36,7 @@ const catalog = products.map((p) => ({
           type="button"
           class="inline-flex h-11 items-center rounded-xl bg-[#E8C9A0] px-4 text-sm font-semibold text-[#1A1C22] hover:bg-[#DFBA88] cursor-pointer"
         >
-          Continue with Google
+          Sign in / Create account
         </button>
         <button
           id="wishlist-page-signout"
@@ -48,7 +48,27 @@ const catalog = products.map((p) => ({
       </div>
     </div>
 
-    <!-- Empty State -->
+    <!-- Signed-out State -->
+    <div
+      id="wishlist-signed-out"
+      class="rounded-3xl border border-black/10 bg-white p-12 text-center dark:border-white/10 dark:bg-[#181B22]"
+    >
+      <p class="font-display text-2xl font-semibold text-[#1A1C22] dark:text-[#F2F0EB]">
+        Sign in to save & view your wishlist
+      </p>
+      <p class="mx-auto mt-2 max-w-md text-sm text-[#1A1C22]/70 dark:text-[#F2F0EB]/70">
+        Your saved products are stored securely in your account instead of your browser.
+      </p>
+      <button
+        id="wishlist-empty-signin"
+        type="button"
+        class="mt-6 inline-flex h-11 items-center rounded-xl bg-[#E8C9A0] px-6 text-sm font-semibold text-[#1A1C22] hover:bg-[#DFBA88] cursor-pointer"
+      >
+        Sign in with Google or Email
+      </button>
+    </div>
+
+    <!-- Empty State (Signed in, 0 saved) -->
     <div
       id="wishlist-empty"
       class="hidden rounded-3xl border border-black/10 bg-white p-12 text-center dark:border-white/10 dark:bg-[#181B22]"
@@ -79,8 +99,7 @@ const catalog = products.map((p) => ({
 
 <script>
   import {
-    getLocalWishlist,
-    signInVisitorWithGoogle,
+    getWishlist,
     signOutVisitor,
     subscribeVisitorAuth,
     toggleWishlistItem,
@@ -102,9 +121,13 @@ const catalog = products.map((p) => ({
 
   const gridEl = document.getElementById('wishlist-grid');
   const emptyEl = document.getElementById('wishlist-empty');
+  const signedOutEl = document.getElementById('wishlist-signed-out');
   const statusEl = document.getElementById('wishlist-sync-status');
   const signInBtn = document.getElementById('wishlist-page-signin');
+  const emptySignInBtn = document.getElementById('wishlist-empty-signin');
   const signOutBtn = document.getElementById('wishlist-page-signout');
+
+  let isSignedIn = false;
 
   function escapeHtml(text: string): string {
     const div = document.createElement('div');
@@ -113,8 +136,17 @@ const catalog = products.map((p) => ({
   }
 
   function renderWishlist() {
-    if (!gridEl || !emptyEl) return;
-    const slugs = getLocalWishlist();
+    if (!gridEl || !emptyEl || !signedOutEl) return;
+
+    if (!isSignedIn) {
+      gridEl.innerHTML = '';
+      emptyEl.classList.add('hidden');
+      signedOutEl.classList.remove('hidden');
+      return;
+    }
+
+    signedOutEl.classList.add('hidden');
+    const slugs = getWishlist();
     const items = slugs.map((s) => catalogMap.get(s)).filter((i): i is CatalogItem => Boolean(i));
 
     if (items.length === 0) {
@@ -170,28 +202,25 @@ const catalog = products.map((p) => ({
     }
   });
 
-  signInBtn?.addEventListener('click', async () => {
-    try {
-      await signInVisitorWithGoogle();
-    } catch (err) {
-      alert(err instanceof Error ? err.message : 'Sign-in failed.');
-    }
-  });
+  const openModal = () => window.dispatchEvent(new CustomEvent('gloss:open-auth-modal'));
+  signInBtn?.addEventListener('click', openModal);
+  emptySignInBtn?.addEventListener('click', openModal);
 
   signOutBtn?.addEventListener('click', async () => {
     await signOutVisitor();
   });
 
   subscribeVisitorAuth((user) => {
+    isSignedIn = Boolean(user);
     if (user) {
       signInBtn?.classList.add('hidden');
       signOutBtn?.classList.remove('hidden');
       signOutBtn?.classList.add('inline-flex');
-      if (statusEl) statusEl.textContent = `Synced to ${user.email || 'your Google account'}.`;
+      if (statusEl) statusEl.textContent = `Signed in as ${user.email || 'your account'}.`;
     } else {
       signInBtn?.classList.remove('hidden');
       signOutBtn?.classList.add('hidden');
-      if (statusEl) statusEl.textContent = 'Saved in this browser. Sign in with Google to sync across devices.';
+      if (statusEl) statusEl.textContent = 'Sign in to view and save your favorite finds.';
     }
     renderWishlist();
   });

@@ -1,0 +1,39 @@
+# Gloss Gallery — Project Progress & Handoff Log
+
+> **Last updated:** 2026-12-15
+> **Repository:** `https://github.com/820bchandu-creator/gloss-gallery` (`main` branch)
+> **Hosting:** Cloudflare Pages (auto-deploys on push to `main`)
+
+---
+
+## Done So Far
+
+### 1. Core Website & Storefront
+- **Stack:** Astro (static), Tailwind CSS v4, Lucide icons, Swiper.js, Pagefind, Firebase (Firestore + Auth + App Check).
+- **Theme & Layout:** Dark/Light mode toggle (defaulting to device setting) with `#0F1115`/`#181B22`/`#F2F0EB` dark palette, `#FAF8F4`/`#FFFFFF`/`#1A1C22` light palette, `#E8C9A0` champagne gold, and `#9BB8E8`/`#4F6FAE` powder blue accents.
+- **Pages:** Home (`/`), Category (`/category/[category]`), Collections (`/collections/[collection]`), Product Detail (`/product/[slug]`), Wishlist (`/wishlist`), Search (`/search`), Admin (`/admin`), About, Affiliate Disclosure, Privacy Policy, FAQ, Contact, 404.
+- **Compliance:** `"As an Amazon Associate I earn from qualifying purchases."` in footer + near product CTAs; `"Check price on Amazon"` with `rel="sponsored nofollow noopener"`, `target="_blank"`, UTM params, no prices or live ratings; JSON-LD Product schema without price.
+
+### 2. Firebase & Deployment Setup
+- Firebase project `gloss-gallery` created with Firestore `(default)` and `firestore.rules` published (`820bchandu@gmail.com` as admin).
+- `.env` configured locally (git-ignored) and pushed to GitHub (`820bchandu-creator/gloss-gallery`).
+- Deployed on **Cloudflare Pages** (`npm run build` -> `dist`).
+- **Substack** newsletter embed (`https://glossgallery.substack.com/embed`) connected in `src/components/Footer.astro` and `src/pages/privacy-policy.astro`.
+
+### 3. Latest Updates (2026-12-15)
+- **Logo:** Replaced star icon with `public/GG_logo.png` in `src/components/Navbar.astro`.
+- **Top Navbar:** Removed `"Follow on Pinterest"` from the header and mobile drawer; added a **Profile** icon button (`#navbar-profile-btn`) with sign-in/out menu.
+- **Wishlist Login Requirement:** Removed `localStorage` wishlist saving; tapping the heart/`Save` button while signed out now prompts login and saves directly to Firestore `users/{uid}` after sign-in.
+- **Email & Password + Google Auth:** Updated `src/lib/wishlist.ts`, `src/components/WishlistModals.astro`, and `src/pages/wishlist.astro` to support both Email/Password (`Sign in` & `Create account`) and `Continue with Google`.
+- **Button Text:** Replaced `"Shop now"` on the Home hero banner with `"View Product"`.
+
+---
+
+## Next / Remaining Manual Steps (User)
+1. **Cloudflare Pages & Firebase:**
+   - Ensure your `.pages.dev` domain is added to **Firebase Console → Authentication → Settings → Authorized domains**.
+   - Ensure `PUBLIC_CLOUDFLARE_DEPLOY_HOOK` is set in Cloudflare Pages Environment Variables and `CLOUDFLARE_DEPLOY_HOOK` is set in GitHub Actions Secrets (for `/admin` **"Update site now"** and `.github/workflows/hourly-rebuild.yml`).
+2. **Add Real Products:**
+   - Sign in at `/admin` with `820bchandu@gmail.com` and add your Amazon SiteStripe products, then click **Update site now**.
+3. **Optional Later:**
+   - Add `PUBLIC_CLOUDFLARE_ANALYTICS_TOKEN` (Cloudflare Web Analytics) and `PUBLIC_PINTEREST_VERIFY` (Pinterest domain claim) in Cloudflare Pages environment variables.

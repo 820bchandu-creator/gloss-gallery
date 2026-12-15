@@ -1,4 +1,4 @@
-<!-- First-heart-tap Google Sign-In Modal -->
+<!-- Sign-In Modal (Google + Email & Password) -->
 <div
   id="wishlist-login-modal"
   role="dialog"
@@ -8,25 +8,72 @@
 >
   <div class="w-full max-w-md rounded-2xl border border-black/10 bg-[#FAF8F4] p-6 shadow-2xl dark:border-white/10 dark:bg-[#181B22]">
     <h2 id="wishlist-modal-title" class="font-display text-2xl font-semibold text-[#1A1C22] dark:text-[#F2F0EB]">
-      Get picks made for you.
+      Sign in to save favorites
     </h2>
-    <p class="mt-2 text-sm text-[#1A1C22]/75 dark:text-[#F2F0EB]/75">
-      Sign in to save favorites and get our best finds first.
+    <p class="mt-1.5 text-sm text-[#1A1C22]/75 dark:text-[#F2F0EB]/75">
+      Save products to your personal wishlist across all your devices.
     </p>
     <p id="wishlist-modal-error" class="mt-3 hidden rounded-lg bg-red-500/10 px-3 py-2 text-xs text-red-500"></p>
 
-    <div class="mt-6 flex flex-col gap-3">
+    <!-- Email & Password Form -->
+    <form id="wishlist-email-form" class="mt-5 space-y-3">
+      <div>
+        <label for="auth-email" class="sr-only">Email</label>
+        <input
+          id="auth-email"
+          type="email"
+          required
+          placeholder="Email address"
+          class="h-11 w-full rounded-xl border border-black/15 bg-white px-3.5 text-sm text-[#1A1C22] outline-none focus:ring-2 focus:ring-[#E8C9A0] dark:border-white/15 dark:bg-[#0F1115] dark:text-[#F2F0EB]"
+        />
+      </div>
+      <div>
+        <label for="auth-password" class="sr-only">Password</label>
+        <input
+          id="auth-password"
+          type="password"
+          required
+          minlength="6"
+          placeholder="Password (6+ characters)"
+          class="h-11 w-full rounded-xl border border-black/15 bg-white px-3.5 text-sm text-[#1A1C22] outline-none focus:ring-2 focus:ring-[#E8C9A0] dark:border-white/15 dark:bg-[#0F1115] dark:text-[#F2F0EB]"
+        />
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button
+          id="auth-email-signin-btn"
+          type="submit"
+          class="h-11 rounded-xl bg-[#E8C9A0] px-4 text-sm font-semibold text-[#1A1C22] transition-colors hover:bg-[#DFBA88] cursor-pointer"
+        >
+          Sign in
+        </button>
+        <button
+          id="auth-email-signup-btn"
+          type="button"
+          class="h-11 rounded-xl border border-black/15 bg-white px-4 text-sm font-semibold text-[#1A1C22] transition-colors hover:bg-black/5 dark:border-white/15 dark:bg-[#0F1115] dark:text-[#F2F0EB] dark:hover:bg-white/5 cursor-pointer"
+        >
+          Create account
+        </button>
+      </div>
+    </form>
+
+    <div class="my-4 flex items-center gap-3">
+      <div class="h-px flex-1 bg-black/10 dark:bg-white/10"></div>
+      <span class="text-xs uppercase tracking-wider text-[#1A1C22]/50 dark:text-[#F2F0EB]/50">or</span>
+      <div class="h-px flex-1 bg-black/10 dark:bg-white/10"></div>
+    </div>
+
+    <div class="flex flex-col gap-2.5">
       <button
         id="wishlist-google-btn"
         type="button"
-        class="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#E8C9A0] px-4 text-sm font-semibold text-[#1A1C22] transition-colors hover:bg-[#DFBA88] cursor-pointer"
+        class="flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-black/15 bg-white px-4 text-sm font-semibold text-[#1A1C22] transition-colors hover:bg-black/5 dark:border-white/15 dark:bg-[#0F1115] dark:text-[#F2F0EB] dark:hover:bg-white/5 cursor-pointer"
       >
         Continue with Google
       </button>
       <button
         id="wishlist-skip-btn"
         type="button"
-        class="h-11 w-full rounded-xl text-sm font-medium text-[#4F6FAE] hover:underline dark:text-[#9BB8E8] cursor-pointer"
+        class="h-10 w-full rounded-xl text-sm font-medium text-[#4F6FAE] hover:underline dark:text-[#9BB8E8] cursor-pointer"
       >
         Maybe later, just browsing
       </button>
@@ -34,45 +81,14 @@
   </div>
 </div>
 
-<!-- 30-second backup bottom banner -->
-<div
-  id="wishlist-backup-banner"
-  class="fixed bottom-4 left-4 right-4 z-40 mx-auto hidden max-w-xl items-center justify-between gap-4 rounded-2xl border border-black/10 bg-white p-4 shadow-2xl dark:border-white/15 dark:bg-[#181B22]"
->
-  <div class="min-w-0">
-    <p class="font-display text-base font-semibold text-[#1A1C22] dark:text-[#F2F0EB]">
-      Get picks made for you.
-    </p>
-    <p class="text-xs text-[#1A1C22]/75 dark:text-[#F2F0EB]/75">
-      Sign in to save favorites and get our best finds first.
-    </p>
-  </div>
-  <div class="flex shrink-0 items-center gap-2">
-    <button
-      id="banner-google-btn"
-      type="button"
-      class="h-10 rounded-xl bg-[#E8C9A0] px-3.5 text-xs font-semibold text-[#1A1C22] hover:bg-[#DFBA88] cursor-pointer"
-    >
-      Continue with Google
-    </button>
-    <button
-      id="banner-dismiss-btn"
-      type="button"
-      aria-label="Dismiss sign in banner"
-      class="h-10 rounded-xl px-2.5 text-xs text-[#1A1C22]/60 hover:text-[#1A1C22] dark:text-[#F2F0EB]/60 dark:hover:text-[#F2F0EB] cursor-pointer"
-    >
-      Skip
-    </button>
-  </div>
-</div>
-
 <script>
   import {
-    dismissPrompt,
-    getLocalWishlist,
-    hasDismissedPrompt,
-    hasInteractedWithWishlist,
+    getWishlist,
+    savePendingWishlistItem,
+    signInVisitorWithEmail,
     signInVisitorWithGoogle,
+    signOutVisitor,
+    signUpVisitorWithEmail,
     subscribeVisitorAuth,
     toggleWishlistItem,
   } from '@/lib/wishlist';
@@ -81,15 +97,21 @@
   const modalError = document.getElementById('wishlist-modal-error');
   const modalGoogleBtn = document.getElementById('wishlist-google-btn');
   const modalSkipBtn = document.getElementById('wishlist-skip-btn');
+  const emailForm = document.getElementById('wishlist-email-form') as HTMLFormElement | null;
+  const emailInput = document.getElementById('auth-email') as HTMLInputElement | null;
+  const passwordInput = document.getElementById('auth-password') as HTMLInputElement | null;
+  const signUpBtn = document.getElementById('auth-email-signup-btn');
 
-  const banner = document.getElementById('wishlist-backup-banner');
-  const bannerGoogleBtn = document.getElementById('banner-google-btn');
-  const bannerDismissBtn = document.getElementById('banner-dismiss-btn');
+  const profileBtn = document.getElementById('navbar-profile-btn');
+  const profileMenu = document.getElementById('navbar-profile-menu');
+  const profileEmailEl = document.getElementById('navbar-profile-email');
+  const navbarSignOutBtn = document.getElementById('navbar-signout-btn');
 
   let currentUserSignedIn = false;
+  let pendingSlug: string | null = null;
 
   function updateWishlistUI() {
-    const slugs = getLocalWishlist();
+    const slugs = getWishlist();
     document.querySelectorAll('[data-wishlist-count]').forEach((el) => {
       el.textContent = String(slugs.length);
     });
@@ -106,51 +128,93 @@
   }
 
   function openLoginModal() {
+    modalError?.classList.add('hidden');
     modal?.classList.remove('hidden');
     modal?.classList.add('flex');
-    banner?.classList.add('hidden');
   }
 
   function closeLoginModal() {
     modal?.classList.add('hidden');
     modal?.classList.remove('flex');
+    pendingSlug = null;
   }
 
-  async function handleGoogleLogin() {
+  function showModalError(err: unknown) {
+    if (!modalError) return;
+    modalError.textContent = err instanceof Error ? err.message : 'Authentication failed.';
+    modalError.classList.remove('hidden');
+  }
+
+  async function onAuthSuccess() {
+    const toSave = pendingSlug;
+    closeLoginModal();
+    await savePendingWishlistItem(toSave);
+    updateWishlistUI();
+  }
+
+  modalGoogleBtn?.addEventListener('click', async () => {
     try {
       modalError?.classList.add('hidden');
       await signInVisitorWithGoogle();
-      closeLoginModal();
-      banner?.classList.add('hidden');
+      await onAuthSuccess();
     } catch (err) {
-      if (modalError) {
-        modalError.textContent = err instanceof Error ? err.message : 'Sign-in failed.';
-        modalError.classList.remove('hidden');
+      showModalError(err);
+    }
+  });
+
+  emailForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!emailInput || !passwordInput) return;
+    try {
+      modalError?.classList.add('hidden');
+      await signInVisitorWithEmail(emailInput.value, passwordInput.value);
+      await onAuthSuccess();
+    } catch (err) {
+      showModalError(err);
+    }
+  });
+
+  signUpBtn?.addEventListener('click', async () => {
+    if (!emailInput || !passwordInput) return;
+    if (!emailInput.reportValidity() || !passwordInput.reportValidity()) return;
+    try {
+      modalError?.classList.add('hidden');
+      await signUpVisitorWithEmail(emailInput.value, passwordInput.value);
+      await onAuthSuccess();
+    } catch (err) {
+      showModalError(err);
+    }
+  });
+
+  modalSkipBtn?.addEventListener('click', closeLoginModal);
+  modal?.addEventListener('click', (e) => {
+    if (e.target === modal) closeLoginModal();
+  });
+
+  // Navbar profile button behavior
+  profileBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (!currentUserSignedIn) {
+      openLoginModal();
+    } else {
+      profileMenu?.classList.toggle('hidden');
+    }
+  });
+
+  document.addEventListener('click', (e) => {
+    if (profileMenu && !profileMenu.classList.contains('hidden')) {
+      if (!profileMenu.contains(e.target as Node) && e.target !== profileBtn) {
+        profileMenu.classList.add('hidden');
       }
     }
-  }
-
-  modalGoogleBtn?.addEventListener('click', handleGoogleLogin);
-  bannerGoogleBtn?.addEventListener('click', handleGoogleLogin);
-
-  modalSkipBtn?.addEventListener('click', () => {
-    dismissPrompt();
-    closeLoginModal();
   });
 
-  bannerDismissBtn?.addEventListener('click', () => {
-    dismissPrompt();
-    banner?.classList.add('hidden');
+  navbarSignOutBtn?.addEventListener('click', async () => {
+    profileMenu?.classList.add('hidden');
+    await signOutVisitor();
   });
 
-  modal?.addEventListener('click', (e) => {
-    if (e.target === modal) {
-      dismissPrompt();
-      closeLoginModal();
-    }
-  });
-
-  // Delegate clicks on all heart buttons
+  // Delegate clicks on all heart / Save buttons
   document.addEventListener('click', async (e) => {
     const target = (e.target as HTMLElement)?.closest<HTMLElement>('[data-wishlist-btn]');
     if (!target) return;
@@ -160,30 +224,31 @@
     const slug = target.dataset.wishlistBtn;
     if (!slug) return;
 
-    const { shouldPromptLogin } = await toggleWishlistItem(slug);
+    const { requiresAuth } = await toggleWishlistItem(slug);
     updateWishlistUI();
-    if (shouldPromptLogin) {
+    if (requiresAuth) {
+      pendingSlug = slug;
       openLoginModal();
     }
   });
 
   window.addEventListener('gloss:wishlist-changed', updateWishlistUI);
+  window.addEventListener('gloss:open-auth-modal', openLoginModal);
 
   subscribeVisitorAuth((user) => {
     currentUserSignedIn = Boolean(user);
-    if (currentUserSignedIn) {
-      banner?.classList.add('hidden');
+    if (profileBtn) {
+      profileBtn.classList.toggle('border-[#E8C9A0]', currentUserSignedIn);
+      profileBtn.classList.toggle('text-[#E8C9A0]', currentUserSignedIn);
+    }
+    if (profileEmailEl) {
+      profileEmailEl.textContent = user?.email || 'Signed in';
+    }
+    if (!currentUserSignedIn) {
+      profileMenu?.classList.add('hidden');
     }
     updateWishlistUI();
   });
 
   updateWishlistUI();
-
-  // 30-second backup banner if no heart tap and not skipped
-  setTimeout(() => {
-    if (!currentUserSignedIn && !hasDismissedPrompt() && !hasInteractedWithWishlist()) {
-      banner?.classList.remove('hidden');
-      banner?.classList.add('flex');
-    }
-  }, 30_000);
 </script>
