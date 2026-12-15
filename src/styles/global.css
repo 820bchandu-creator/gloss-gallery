@@ -29,6 +29,7 @@
   }
 
   html.dark {
+    color-scheme: dark;
     background-color: #0F1115;
     color: #F2F0EB;
   }

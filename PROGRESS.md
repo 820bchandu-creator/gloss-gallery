@@ -21,8 +21,8 @@
 - **Substack** newsletter embed (`https://glossgallery.substack.com/embed`) connected in `src/components/Footer.astro` and `src/pages/privacy-policy.astro`.
 
 ### 3. Latest Updates (2026-12-15)
-- **Logo:** Replaced star icon with `public/GG_logo.png` in `src/components/Navbar.astro`.
-- **Top Navbar:** Removed `"Follow on Pinterest"` from the header and mobile drawer; added a **Profile** icon button (`#navbar-profile-btn`) with sign-in/out menu.
+- **Logo & Favicon:** Replaced star icon with `public/GG_logo.png` in `src/components/Navbar.astro` and added `<link rel="icon" href="/GG_logo.png" />` in `src/layouts/BaseLayout.astro` for the browser tab icon.
+- **Navbar Polish:** Removed `"Follow on Pinterest"` from header/mobile drawer, added **Profile** button (`#navbar-profile-btn`), compacted the search category `<select>` width (`w-24 sm:w-28`), and added `color-scheme: dark` so dropdown options are readable in dark mode.
 - **Wishlist Login Requirement:** Removed `localStorage` wishlist saving; tapping the heart/`Save` button while signed out now prompts login and saves directly to Firestore `users/{uid}` after sign-in.
 - **Email & Password + Google Auth:** Updated `src/lib/wishlist.ts`, `src/components/WishlistModals.astro`, and `src/pages/wishlist.astro` to support both Email/Password (`Sign in` & `Create account`) and `Continue with Google`.
 - **Button Text:** Replaced `"Shop now"` on the Home hero banner with `"View Product"`.

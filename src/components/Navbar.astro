@@ -41,11 +41,11 @@ import { slugifyCategory } from '@/lib/products';
         <select
           id="desktop-search-cat"
           name="category"
-          class="h-11 border-r border-black/10 bg-black/[0.03] px-3 py-2 text-xs font-medium leading-normal text-[#1A1C22] outline-none dark:border-white/10 dark:bg-white/[0.04] dark:text-[#F2F0EB]"
+          class="h-11 w-24 sm:w-28 shrink-0 truncate border-r border-black/10 bg-black/[0.03] px-2.5 py-2 text-xs font-medium leading-normal text-[#1A1C22] outline-none dark:border-white/10 dark:bg-white/[0.04] dark:text-[#F2F0EB]"
         >
-          <option value="">All</option>
+          <option value="" class="bg-white text-[#1A1C22] dark:bg-[#181B22] dark:text-[#F2F0EB]">All</option>
           {CATEGORIES.map((cat) => (
-            <option value={cat}>{cat}</option>
+            <option value={cat} class="bg-white text-[#1A1C22] dark:bg-[#181B22] dark:text-[#F2F0EB]">{cat}</option>
           ))}
         </select>
         <label for="desktop-search-q" class="sr-only">Search products</label>
