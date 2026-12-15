@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import ProductCard from '@/components/ProductCard.astro';
-import { appendUtm, getVisibleProducts, slugifyCategory } from '@/lib/products';
+import { appendUtm, formatUpdatedDate, getVisibleProducts, slugifyCategory } from '@/lib/products';
 import { Check, ExternalLink, Heart, Share2, X as XIcon } from 'lucide-astro';
 
 export async function getStaticPaths() {
@@ -20,8 +20,9 @@ export async function getStaticPaths() {
 const { product, related } = Astro.props;
 const outboundUrl = appendUtm(product.affiliateLink, product.slug);
 const pageUrl = new URL(Astro.url.pathname, Astro.site || 'https://glossgallery.pages.dev').toString();
+const updatedDate = formatUpdatedDate(product.priceUpdatedAt || product.dateAdded);
 
-// JSON-LD Product Schema (explicitly omits price per Amazon Associates rules)
+// JSON-LD Product Schema
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Product',
@@ -109,6 +110,29 @@ const jsonLd = {
           <h1 class="mt-2 font-display text-3xl font-semibold leading-tight text-[#1A1C22] sm:text-4xl dark:text-[#F2F0EB]">
             {product.title}
           </h1>
+
+          {(product.price || product.rating) && (
+            <div class="mt-3 rounded-2xl border border-black/10 bg-white/80 px-4 py-3 dark:border-white/10 dark:bg-[#181B22]">
+              <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+                {product.price && (
+                  <span class="text-2xl font-bold text-[#1A1C22] dark:text-[#F2F0EB]">
+                    {product.price}
+                  </span>
+                )}
+                {product.rating && (
+                  <span class="text-sm font-semibold text-[#B5894C] dark:text-[#E8C9A0]">
+                    {product.rating}
+                  </span>
+                )}
+              </div>
+              {updatedDate && (
+                <p class="mt-1 text-xs text-[#1A1C22]/65 dark:text-[#F2F0EB]/65">
+                  Product price and rating are accurate as of {updatedDate} and are subject to change on Amazon.
+                </p>
+              )}
+            </div>
+          )}
+
           <p class="mt-3 text-base leading-relaxed text-[#1A1C22]/80 dark:text-[#F2F0EB]/80">
             {product.description}
           </p>
