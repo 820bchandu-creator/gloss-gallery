@@ -128,12 +128,20 @@
   }
 
   function openLoginModal() {
+    const win = window as unknown as {
+      __glossLoginModalOpen?: boolean;
+      __glossLastLoginPromptAt?: number;
+    };
+    win.__glossLoginModalOpen = true;
+    win.__glossLastLoginPromptAt = Date.now();
     modalError?.classList.add('hidden');
     modal?.classList.remove('hidden');
     modal?.classList.add('flex');
   }
 
   function closeLoginModal() {
+    const win = window as unknown as { __glossLoginModalOpen?: boolean };
+    win.__glossLoginModalOpen = false;
     modal?.classList.add('hidden');
     modal?.classList.remove('flex');
     pendingSlug = null;

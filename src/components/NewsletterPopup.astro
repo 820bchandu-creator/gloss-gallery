@@ -1,0 +1,296 @@
+---
+import { X } from 'lucide-astro';
+
+const rawSubstack =
+  import.meta.env.PUBLIC_SUBSTACK_URL ||
+  import.meta.env.SUBSTACK_URL ||
+  process.env.SUBSTACK_URL ||
+  'https://glossgallery.substack.com';
+const substackEmbedUrl = `${rawSubstack.replace(/\/+$/, '')}/embed`;
+---
+
+<div
+  id="newsletter-popup"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="newsletter-popup-title"
+  class="fixed inset-0 z-50 hidden items-end justify-center bg-black/65 p-0 backdrop-blur-xs sm:items-center sm:p-4"
+>
+  <div
+    id="newsletter-popup-panel"
+    class="relative w-full max-w-md max-h-[85vh] overflow-y-auto rounded-t-3xl border border-black/10 bg-[#FAF8F4] p-6 shadow-2xl sm:rounded-2xl dark:border-white/10 dark:bg-[#181B22]"
+  >
+    <button
+      id="newsletter-close-x"
+      type="button"
+      aria-label="Close newsletter popup"
+      class="absolute right-4 top-4 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-black/10 text-[#1A1C22] transition-colors hover:bg-black/5 dark:border-white/10 dark:text-[#F2F0EB] dark:hover:bg-white/5 cursor-pointer"
+    >
+      <X class="h-4 w-4" />
+    </button>
+
+    <div class="pr-10">
+      <span class="inline-block rounded-full bg-[#E8C9A0] px-3 py-1 text-[11px] font-semibold text-[#1A1C22]">
+        Weekly Picks
+      </span>
+      <h2
+        id="newsletter-popup-title"
+        class="mt-3 font-display text-2xl font-semibold text-[#1A1C22] dark:text-[#F2F0EB]"
+      >
+        Get our best finds first.
+      </h2>
+      <p class="mt-1.5 text-sm text-[#1A1C22]/75 dark:text-[#F2F0EB]/75">
+        Weekly picks from Gloss Gallery. No spam, unsubscribe anytime.
+      </p>
+    </div>
+
+    <!-- Light rounded container so Substack iframe looks intentional in dark & light modes -->
+    <div class="mt-4 overflow-hidden rounded-2xl border border-black/10 bg-white p-1">
+      <iframe
+        id="newsletter-popup-iframe"
+        data-src={substackEmbedUrl}
+        title="Subscribe to Gloss Gallery on Substack"
+        width="100%"
+        height="150"
+        style="background: white; border: 0; overflow: hidden;"
+      ></iframe>
+    </div>
+
+    <div class="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs">
+      <button
+        id="newsletter-already-btn"
+        type="button"
+        class="font-medium text-[#4F6FAE] hover:underline dark:text-[#9BB8E8] cursor-pointer"
+      >
+        I already subscribed
+      </button>
+      <button
+        id="newsletter-nothanks-btn"
+        type="button"
+        class="font-medium text-[#1A1C22]/65 hover:text-[#1A1C22] dark:text-[#F2F0EB]/65 dark:hover:text-[#F2F0EB] cursor-pointer"
+      >
+        No thanks
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const CLOSED_AT_KEY = 'gloss_newsletter_closed_at';
+  const SUBSCRIBED_KEY = 'gloss_newsletter_subscribed';
+  const SESSION_SHOWN_KEY = 'gloss_newsletter_shown_session';
+  const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+  const LOGIN_COOLDOWN_MS = 60 * 1000;
+
+  function safeGetLocal(key: string): string | null {
+    try {
+      return localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  }
+
+  function safeSetLocal(key: string, value: string): void {
+    try {
+      localStorage.setItem(key, value);
+    } catch {
+      // Ignore storage errors (private browsing / restricted storage)
+    }
+  }
+
+  function safeGetSession(key: string): string | null {
+    try {
+      return sessionStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  }
+
+  function safeSetSession(key: string, value: string): void {
+    try {
+      sessionStorage.setItem(key, value);
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  function isExcludedPage(): boolean {
+    const path = window.location.pathname.replace(/\/+$/, '') || '/';
+    if (
+      path.startsWith('/admin') ||
+      path === '/privacy-policy' ||
+      path === '/affiliate-disclosure' ||
+      path === '/404'
+    ) {
+      return true;
+    }
+    if (document.body.dataset.newsletterDisabled === 'true') return true;
+    return false;
+  }
+
+  const popup = document.getElementById('newsletter-popup');
+  const panel = document.getElementById('newsletter-popup-panel');
+  const iframe = document.getElementById('newsletter-popup-iframe') as HTMLIFrameElement | null;
+  const closeX = document.getElementById('newsletter-close-x');
+  const noThanksBtn = document.getElementById('newsletter-nothanks-btn');
+  const alreadyBtn = document.getElementById('newsletter-already-btn');
+
+  let isOpen = false;
+  let shownThisVisit = safeGetSession(SESSION_SHOWN_KEY) === '1';
+  let previousFocus: HTMLElement | null = null;
+  let retryTimer: number | null = null;
+
+  const isMobileViewport = () =>
+    window.innerWidth < 768 || window.matchMedia('(pointer: coarse)').matches;
+
+  let hasMobileInteraction = !isMobileViewport();
+
+  if (!hasMobileInteraction) {
+    const markInteracted = () => {
+      hasMobileInteraction = true;
+      window.removeEventListener('scroll', markInteracted);
+      window.removeEventListener('touchstart', markInteracted);
+      window.removeEventListener('pointerdown', markInteracted);
+    };
+    window.addEventListener('scroll', markInteracted, { passive: true, once: true });
+    window.addEventListener('touchstart', markInteracted, { passive: true, once: true });
+    window.addEventListener('pointerdown', markInteracted, { passive: true, once: true });
+  }
+
+  function canShowPopup(): { ok: boolean; waitMs?: number } {
+    if (isOpen || shownThisVisit || isExcludedPage()) return { ok: false };
+    if (safeGetLocal(SUBSCRIBED_KEY) === '1') return { ok: false };
+
+    const closedAt = Number(safeGetLocal(CLOSED_AT_KEY) || '0');
+    if (closedAt && Date.now() - closedAt < SEVEN_DAYS_MS) {
+      return { ok: false };
+    }
+
+    if (isMobileViewport() && !hasMobileInteraction) {
+      return { ok: false, waitMs: 2000 };
+    }
+
+    const win = window as unknown as {
+      __glossLoginModalOpen?: boolean;
+      __glossLastLoginPromptAt?: number;
+    };
+    const loginModalEl = document.getElementById('wishlist-login-modal');
+    const loginOpen = Boolean(win.__glossLoginModalOpen) || Boolean(loginModalEl && !loginModalEl.classList.contains('hidden'));
+    if (loginOpen) {
+      return { ok: false, waitMs: 5000 };
+    }
+
+    const lastLoginAt = win.__glossLastLoginPromptAt || 0;
+    const elapsedSinceLogin = Date.now() - lastLoginAt;
+    if (lastLoginAt && elapsedSinceLogin < LOGIN_COOLDOWN_MS) {
+      return { ok: false, waitMs: LOGIN_COOLDOWN_MS - elapsedSinceLogin + 250 };
+    }
+
+    return { ok: true };
+  }
+
+  function getFocusableElements(): HTMLElement[] {
+    if (!panel) return [];
+    return Array.from(
+      panel.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), iframe, input:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      )
+    ).filter((el) => el.offsetParent !== null);
+  }
+
+  function openPopup() {
+    if (!popup) return;
+    previousFocus = document.activeElement as HTMLElement | null;
+
+    // Lazy-load the Substack iframe only when the popup opens
+    if (iframe && !iframe.getAttribute('src') && iframe.dataset.src) {
+      iframe.src = iframe.dataset.src;
+    }
+
+    popup.classList.remove('hidden');
+    popup.classList.add('flex');
+    isOpen = true;
+    shownThisVisit = true;
+    safeSetSession(SESSION_SHOWN_KEY, '1');
+
+    closeX?.focus();
+  }
+
+  function closePopup(markSubscribed = false) {
+    if (!popup || !isOpen) return;
+    popup.classList.add('hidden');
+    popup.classList.remove('flex');
+    isOpen = false;
+
+    if (markSubscribed) {
+      safeSetLocal(SUBSCRIBED_KEY, '1');
+    } else {
+      safeSetLocal(CLOSED_AT_KEY, String(Date.now()));
+    }
+
+    previousFocus?.focus?.();
+  }
+
+  function attemptShow() {
+    if (retryTimer) {
+      window.clearTimeout(retryTimer);
+      retryTimer = null;
+    }
+    const status = canShowPopup();
+    if (status.ok) {
+      openPopup();
+    } else if (status.waitMs) {
+      retryTimer = window.setTimeout(attemptShow, status.waitMs);
+    }
+  }
+
+  if (!isExcludedPage()) {
+    // 20-second timer
+    window.setTimeout(attemptShow, 20_000);
+
+    // Desktop-only exit intent
+    document.addEventListener('mouseleave', (e) => {
+      if (window.innerWidth >= 1024 && e.clientY <= 0) {
+        attemptShow();
+      }
+    });
+  }
+
+  // Close actions
+  closeX?.addEventListener('click', () => closePopup(false));
+  noThanksBtn?.addEventListener('click', () => closePopup(false));
+  alreadyBtn?.addEventListener('click', () => closePopup(true));
+  popup?.addEventListener('click', (e) => {
+    if (e.target === popup) closePopup(false);
+  });
+
+  // Detect click inside Substack iframe -> mark permanently subscribed
+  window.addEventListener('blur', () => {
+    if (isOpen && iframe && document.activeElement === iframe) {
+      safeSetLocal(SUBSCRIBED_KEY, '1');
+    }
+  });
+
+  // Accessibility: Escape to close & focus trap
+  document.addEventListener('keydown', (e) => {
+    if (!isOpen) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      closePopup(false);
+      return;
+    }
+    if (e.key === 'Tab') {
+      const focusable = getFocusableElements();
+      if (focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+  });
+</script>

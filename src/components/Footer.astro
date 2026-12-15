@@ -1,6 +1,12 @@
 ---
 const pinterestUrl = import.meta.env.PUBLIC_PINTEREST_URL || 'https://www.pinterest.com/';
 const contactEmail = import.meta.env.PUBLIC_CONTACT_EMAIL || 'hello@glossgallery.example';
+const rawSubstack =
+  import.meta.env.PUBLIC_SUBSTACK_URL ||
+  import.meta.env.SUBSTACK_URL ||
+  process.env.SUBSTACK_URL ||
+  'https://glossgallery.substack.com';
+const substackEmbedUrl = `${rawSubstack.replace(/\/+$/, '')}/embed`;
 ---
 
 <footer class="mt-20 border-t border-black/10 bg-white/60 dark:border-white/10 dark:bg-[#181B22]/60">
@@ -47,7 +53,7 @@ const contactEmail = import.meta.env.PUBLIC_CONTACT_EMAIL || 'hello@glossgallery
       </div>
 
       <!-- Newsletter Box (Substack Embed) -->
-      <div>
+      <div id="footer-newsletter">
         <h3 class="mb-3 text-sm font-semibold uppercase tracking-wider text-[#1A1C22] dark:text-[#F2F0EB]">
           Weekly Curated Picks
         </h3>
@@ -56,7 +62,7 @@ const contactEmail = import.meta.env.PUBLIC_CONTACT_EMAIL || 'hello@glossgallery
         </p>
         <div class="overflow-hidden rounded-xl border border-black/10 bg-white dark:border-white/15">
           <iframe
-            src="https://glossgallery.substack.com/embed"
+            src={substackEmbedUrl}
             title="Subscribe to Gloss Gallery on Substack"
             width="100%"
             height="150"

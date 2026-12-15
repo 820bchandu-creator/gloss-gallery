@@ -3,6 +3,7 @@ import '@/styles/global.css';
 import Navbar from '@/components/Navbar.astro';
 import Footer from '@/components/Footer.astro';
 import WishlistModals from '@/components/WishlistModals.astro';
+import NewsletterPopup from '@/components/NewsletterPopup.astro';
 
 interface Props {
   title?: string;
@@ -10,6 +11,7 @@ interface Props {
   image?: string;
   ogType?: string;
   noindex?: boolean;
+  hideNewsletterPopup?: boolean;
   jsonLd?: Record<string, unknown>;
 }
 
@@ -19,6 +21,7 @@ const {
   image,
   ogType = 'website',
   noindex = false,
+  hideNewsletterPopup = false,
   jsonLd,
 } = Astro.props;
 
@@ -87,12 +90,24 @@ const pinterestVerify = import.meta.env.PUBLIC_PINTEREST_VERIFY;
       />
     )}
   </head>
-  <body class="min-h-screen flex flex-col bg-[#FAF8F4] text-[#1A1C22] antialiased transition-colors dark:bg-[#0F1115] dark:text-[#F2F0EB]">
+  <body
+    data-newsletter-disabled={hideNewsletterPopup ? 'true' : undefined}
+    class="min-h-screen flex flex-col bg-[#FAF8F4] text-[#1A1C22] antialiased transition-colors dark:bg-[#0F1115] dark:text-[#F2F0EB]"
+  >
     <Navbar />
     <main class="flex-1">
       <slot />
     </main>
+    <div class="mx-auto w-full max-w-7xl px-4 pt-6 text-center sm:px-6">
+      <a
+        href="#footer-newsletter"
+        class="inline-block text-xs font-medium text-[#4F6FAE] hover:underline dark:text-[#9BB8E8]"
+      >
+        Get weekly picks in your inbox →
+      </a>
+    </div>
     <Footer />
     <WishlistModals />
+    <NewsletterPopup />
   </body>
 </html>

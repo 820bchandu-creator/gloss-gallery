@@ -3,7 +3,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import { BADGES, CATEGORIES, PRICE_TIERS } from '@/types/product';
 ---
 
-<BaseLayout title="Admin — Gloss Gallery" noindex={true}>
+<BaseLayout title="Admin — Gloss Gallery" noindex={true} hideNewsletterPopup={true}>
   <section class="mx-auto max-w-6xl px-4 py-8 sm:px-6">
     <!-- Auth Gate -->
     <div id="admin-auth-gate" class="mx-auto max-w-md rounded-3xl border border-black/10 bg-white p-8 text-center shadow-sm dark:border-white/10 dark:bg-[#181B22]">
