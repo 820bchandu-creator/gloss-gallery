@@ -279,4 +279,19 @@ import { slugifyCategory } from '@/lib/products';
   drawer?.addEventListener('click', (e) => {
     if (e.target === drawer) closeDrawer();
   });
+
+  // Pre-fill navbar search inputs when on /search
+  const urlParams = new URLSearchParams(window.location.search);
+  const currentQuery = urlParams.get('q');
+  const currentCat = urlParams.get('category');
+  if (currentQuery) {
+    const dq = document.getElementById('desktop-search-q') as HTMLInputElement | null;
+    const mq = document.getElementById('mobile-search-q') as HTMLInputElement | null;
+    if (dq) dq.value = currentQuery;
+    if (mq) mq.value = currentQuery;
+  }
+  if (currentCat) {
+    const dc = document.getElementById('desktop-search-cat') as HTMLSelectElement | null;
+    if (dc) dc.value = currentCat;
+  }
 </script>

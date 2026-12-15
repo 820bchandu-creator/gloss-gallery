@@ -214,12 +214,15 @@ const catalog = products.map((p) => ({
     isSignedIn = Boolean(user);
     if (user) {
       signInBtn?.classList.add('hidden');
+      signInBtn?.classList.remove('inline-flex');
       signOutBtn?.classList.remove('hidden');
       signOutBtn?.classList.add('inline-flex');
       if (statusEl) statusEl.textContent = `Signed in as ${user.email || 'your account'}.`;
     } else {
       signInBtn?.classList.remove('hidden');
+      signInBtn?.classList.add('inline-flex');
       signOutBtn?.classList.add('hidden');
+      signOutBtn?.classList.remove('inline-flex');
       if (statusEl) statusEl.textContent = 'Sign in to view and save your favorite finds.';
     }
     renderWishlist();

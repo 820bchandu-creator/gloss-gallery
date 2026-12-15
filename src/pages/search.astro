@@ -7,11 +7,11 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
   description="Search curated Amazon finds across home, beauty, tech, and lifestyle."
   noindex={true}
 >
-  <section class="mx-auto max-w-4xl px-4 py-10 sm:px-6">
+  <section class="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-10">
     <h1 class="font-display text-3xl font-semibold text-[#1A1C22] dark:text-[#F2F0EB]">
       Search Finds
     </h1>
-    <p class="mt-1 text-sm text-[#1A1C22]/70 dark:text-[#F2F0EB]/70">
+    <p id="search-query-label" class="mt-1 text-sm text-[#1A1C22]/70 dark:text-[#F2F0EB]/70">
       Instant search across all curated products.
     </p>
 
@@ -25,19 +25,27 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 <link rel="stylesheet" href="/pagefind/pagefind-ui.css" />
 <script is:inline>
   window.addEventListener('DOMContentLoaded', function () {
+    var params = new URLSearchParams(window.location.search);
+    var q = params.get('q') || '';
+    var cat = params.get('category') || '';
+    var combined = [q, cat].filter(Boolean).join(' ').trim();
+
+    if (combined) {
+      var container = document.getElementById('pagefind-search');
+      if (container) container.classList.add('has-url-query');
+      var label = document.getElementById('search-query-label');
+      if (label) label.textContent = 'Showing results for "' + combined + '"';
+    }
+
     var script = document.createElement('script');
     script.src = '/pagefind/pagefind-ui.js';
     script.onload = function () {
       if (typeof window.PagefindUI !== 'function') return;
       var ui = new window.PagefindUI({
         element: '#pagefind-search',
-        showSubResults: true,
+        showSubResults: false,
         showImages: true,
       });
-      var params = new URLSearchParams(window.location.search);
-      var q = params.get('q');
-      var cat = params.get('category');
-      var combined = [q, cat].filter(Boolean).join(' ').trim();
       if (combined) {
         ui.triggerSearch(combined);
       }
@@ -51,11 +59,88 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 </script>
 
 <style is:global>
-  .dark {
-    --pagefind-ui-primary: #e8c9a0;
-    --pagefind-ui-text: #f2f0eb;
-    --pagefind-ui-background: #181b22;
-    --pagefind-ui-border: rgba(255, 255, 255, 0.12);
-    --pagefind-ui-tag: #181b22;
+  /* Hide Pagefind's duplicate search box when user already searched from the navbar */
+  #pagefind-search.has-url-query .pagefind-ui__form::before,
+  #pagefind-search.has-url-query .pagefind-ui__search-input,
+  #pagefind-search.has-url-query .pagefind-ui__search-clear {
+    display: none !important;
+  }
+
+  /* Light & Dark Mode High-Contrast Result Styling */
+  .pagefind-ui__result {
+    border-top: 1px solid rgba(26, 28, 34, 0.12) !important;
+    padding: 1.25rem 0 !important;
+  }
+
+  .dark .pagefind-ui__result {
+    border-top-color: rgba(255, 255, 255, 0.12) !important;
+  }
+
+  .pagefind-ui__message {
+    color: rgba(26, 28, 34, 0.75) !important;
+    font-size: 0.875rem !important;
+    padding: 0.5rem 0 1rem !important;
+  }
+
+  .dark .pagefind-ui__message {
+    color: rgba(242, 240, 235, 0.75) !important;
+  }
+
+  .pagefind-ui__result-link {
+    color: #1A1C22 !important;
+    font-family: var(--font-serif) !important;
+    font-size: 1.125rem !important;
+    font-weight: 600 !important;
+    line-height: 1.4 !important;
+  }
+
+  .dark .pagefind-ui__result-link {
+    color: #F2F0EB !important;
+  }
+
+  .pagefind-ui__result-link:hover {
+    color: #4F6FAE !important;
+  }
+
+  .dark .pagefind-ui__result-link:hover {
+    color: #E8C9A0 !important;
+  }
+
+  .pagefind-ui__result-excerpt {
+    color: rgba(26, 28, 34, 0.8) !important;
+    font-size: 0.875rem !important;
+    line-height: 1.6 !important;
+  }
+
+  .dark .pagefind-ui__result-excerpt {
+    color: rgba(242, 240, 235, 0.8) !important;
+  }
+
+  .pagefind-ui__result-excerpt mark {
+    background-color: #E8C9A0 !important;
+    color: #1A1C22 !important;
+    padding: 0.1rem 0.25rem;
+    border-radius: 0.25rem;
+  }
+
+  .pagefind-ui__search-input {
+    background-color: #FFFFFF !important;
+    color: #1A1C22 !important;
+    border: 1px solid rgba(26, 28, 34, 0.15) !important;
+    border-radius: 0.75rem !important;
+  }
+
+  .dark .pagefind-ui__search-input {
+    background-color: #181B22 !important;
+    color: #F2F0EB !important;
+    border-color: rgba(255, 255, 255, 0.15) !important;
+  }
+
+  .pagefind-ui__button {
+    background-color: #E8C9A0 !important;
+    color: #1A1C22 !important;
+    border: none !important;
+    border-radius: 0.75rem !important;
+    font-weight: 600 !important;
   }
 </style>
