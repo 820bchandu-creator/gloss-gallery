@@ -123,6 +123,24 @@ export function getCategoriesFromProducts(products: Product[]): { name: string; 
   }));
 }
 
+export function formatPrice(raw?: string): string {
+  const trimmed = (raw || '').trim();
+  if (!trimmed) return '';
+  return trimmed.startsWith('$') ? trimmed : `$${trimmed}`;
+}
+
+export function formatRating(raw?: string): string {
+  const trimmed = (raw || '').trim();
+  if (!trimmed) return '';
+  if (trimmed.includes('★') || trimmed.includes('☆')) return trimmed;
+  const match = trimmed.match(/^([0-9]+(?:\.[0-9]+)?)(.*)$/);
+  if (match) {
+    const rest = match[2].trim();
+    return rest ? `${match[1]} ★ ${rest}` : `${match[1]} ★`;
+  }
+  return `${trimmed} ★`;
+}
+
 export function formatUpdatedDate(dateStr?: string): string {
   if (!dateStr) return '';
   const d = new Date(dateStr);

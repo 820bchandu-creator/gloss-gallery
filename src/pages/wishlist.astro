@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { appendUtm, formatUpdatedDate, getVisibleProducts } from '@/lib/products';
+import { appendUtm, formatPrice, formatRating, formatUpdatedDate, getVisibleProducts } from '@/lib/products';
 
 const products = await getVisibleProducts();
 const catalog = products.map((p) => ({
@@ -9,8 +9,8 @@ const catalog = products.map((p) => ({
   category: p.category,
   image: p.images[0] || '',
   badge: p.badge,
-  price: p.price || '',
-  rating: p.rating || '',
+  price: formatPrice(p.price),
+  rating: formatRating(p.rating),
   updatedDate: formatUpdatedDate(p.priceUpdatedAt || p.dateAdded),
   description: p.description,
   affiliateLink: appendUtm(p.affiliateLink, p.slug),

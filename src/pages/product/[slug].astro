@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import ProductCard from '@/components/ProductCard.astro';
-import { appendUtm, formatUpdatedDate, getVisibleProducts, slugifyCategory } from '@/lib/products';
+import { appendUtm, formatPrice, formatRating, formatUpdatedDate, getVisibleProducts, slugifyCategory } from '@/lib/products';
 import { Check, ExternalLink, Heart, Share2, X as XIcon } from 'lucide-astro';
 
 export async function getStaticPaths() {
@@ -21,6 +21,8 @@ const { product, related } = Astro.props;
 const outboundUrl = appendUtm(product.affiliateLink, product.slug);
 const pageUrl = new URL(Astro.url.pathname, Astro.site || 'https://glossgallery.pages.dev').toString();
 const updatedDate = formatUpdatedDate(product.priceUpdatedAt || product.dateAdded);
+const displayPrice = formatPrice(product.price);
+const displayRating = formatRating(product.rating);
 
 // JSON-LD Product Schema
 const jsonLd = {
@@ -111,17 +113,17 @@ const jsonLd = {
             {product.title}
           </h1>
 
-          {(product.price || product.rating) && (
+          {(displayPrice || displayRating) && (
             <div class="mt-3 rounded-2xl border border-black/10 bg-white/80 px-4 py-3 dark:border-white/10 dark:bg-[#181B22]">
               <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-                {product.price && (
+                {displayPrice && (
                   <span class="text-2xl font-bold text-[#1A1C22] dark:text-[#F2F0EB]">
-                    {product.price}
+                    {displayPrice}
                   </span>
                 )}
-                {product.rating && (
+                {displayRating && (
                   <span class="text-sm font-semibold text-[#B5894C] dark:text-[#E8C9A0]">
-                    {product.rating}
+                    {displayRating}
                   </span>
                 )}
               </div>

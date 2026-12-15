@@ -1,6 +1,6 @@
 ---
 import { Heart } from 'lucide-astro';
-import { formatUpdatedDate } from '@/lib/products';
+import { formatPrice, formatRating, formatUpdatedDate } from '@/lib/products';
 import type { Product } from '@/types/product';
 
 interface Props {
@@ -11,6 +11,8 @@ const { product } = Astro.props;
 const primaryImage = product.images[0] || '';
 const secondaryImage = product.images[1] || primaryImage;
 const hasSecondImage = Boolean(product.images[1] && product.images[1] !== primaryImage);
+const displayPrice = formatPrice(product.price);
+const displayRating = formatRating(product.rating);
 const updatedDate = formatUpdatedDate(product.priceUpdatedAt || product.dateAdded);
 ---
 
@@ -76,11 +78,11 @@ const updatedDate = formatUpdatedDate(product.priceUpdatedAt || product.dateAdde
     <div class="mt-auto pt-3 space-y-0.5">
       <div class="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5 border-t border-black/10 pt-2.5 dark:border-white/10">
         <span class="text-sm font-bold text-[#1A1C22] dark:text-[#F2F0EB]">
-          {product.price || 'Check Amazon'}
+          {displayPrice || 'Check Amazon'}
         </span>
-        {product.rating && (
+        {displayRating && (
           <span class="text-xs font-medium text-[#B5894C] dark:text-[#E8C9A0]">
-            {product.rating}
+            {displayRating}
           </span>
         )}
       </div>
