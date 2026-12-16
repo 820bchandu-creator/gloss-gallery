@@ -15,7 +15,7 @@
 - **Compliance:** `"As an Amazon Associate I earn from qualifying purchases."` in footer + near product CTAs; `"Check price on Amazon"` with `rel="sponsored nofollow noopener"`, `target="_blank"`, UTM params, no prices or live ratings; JSON-LD Product schema without price.
 
 ### 2. Firebase & Deployment Setup
-- Firebase project `gloss-gallery` created with Firestore `(default)` and `firestore.rules` published (`820bchandu@gmail.com` as admin).
+- Firebase project `gloss-gallery` created with Firestore `(default)` and `firestore.rules` published (`yourdeals201@gmail.com` as admin).
 - `.env` configured locally (git-ignored) and pushed to GitHub (`820bchandu-creator/gloss-gallery`).
 - Deployed on **Cloudflare Pages** (`npm run build` -> `dist`).
 - **Substack** newsletter embed (`https://glossgallery.substack.com/embed`) connected in `src/components/Footer.astro` and `src/pages/privacy-policy.astro`.
@@ -40,6 +40,6 @@
    - Ensure your `.pages.dev` domain is added to **Firebase Console → Authentication → Settings → Authorized domains**.
    - Ensure `PUBLIC_CLOUDFLARE_DEPLOY_HOOK` is set in Cloudflare Pages Environment Variables and `CLOUDFLARE_DEPLOY_HOOK` is set in GitHub Actions Secrets (for `/admin` **"Update site now"** and `.github/workflows/hourly-rebuild.yml`).
 2. **Add Real Products:**
-   - Sign in at `/admin` with `820bchandu@gmail.com` and add your Amazon SiteStripe products, then click **Update site now**.
+   - Sign in at `/admin` with `yourdeals201@gmail.com` and add your Amazon SiteStripe products, then click **Update site now**.
 3. **Optional Later:**
    - Add `PUBLIC_CLOUDFLARE_ANALYTICS_TOKEN` (Cloudflare Web Analytics) and `PUBLIC_PINTEREST_VERIFY` (Pinterest domain claim) in Cloudflare Pages environment variables.

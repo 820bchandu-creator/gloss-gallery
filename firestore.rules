@@ -4,7 +4,7 @@ service cloud.firestore {
     function isAdmin() {
       return request.auth != null
         && request.auth.token.email != null
-        && request.auth.token.email == "820bchandu@gmail.com";
+        && request.auth.token.email == "yourdeals201@gmail.com";
     }
 
     // Products: public read, admin-only write
