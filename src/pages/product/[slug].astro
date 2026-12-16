@@ -97,9 +97,12 @@ const jsonLd = {
       <div class="lg:col-span-6 space-y-6">
         <div>
           <div class="flex flex-wrap items-center gap-2 text-xs">
-            <span class="font-semibold uppercase tracking-wider text-[#4F6FAE] dark:text-[#9BB8E8]">
+            <a
+              href={`/category/${slugifyCategory(product.category)}`}
+              class="font-semibold uppercase tracking-wider text-[#4F6FAE] hover:underline dark:text-[#9BB8E8]"
+            >
               {product.category}
-            </span>
+            </a>
             {product.ratingLabel && (
               <span class="rounded-full border border-black/10 px-2.5 py-0.5 text-[#1A1C22]/80 dark:border-white/15 dark:text-[#F2F0EB]/80">
                 {product.ratingLabel}

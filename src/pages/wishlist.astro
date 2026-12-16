@@ -1,12 +1,13 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { getVisibleProducts } from '@/lib/products';
+import { getVisibleProducts, slugifyCategory } from '@/lib/products';
 
 const products = await getVisibleProducts();
 const catalog = products.map((p) => ({
   slug: p.slug,
   title: p.title,
   category: p.category,
+  categorySlug: slugifyCategory(p.category),
   image: p.images[0] || '',
   badge: p.badge,
   ratingLabel: p.ratingLabel || '',
@@ -110,6 +111,7 @@ const catalog = products.map((p) => ({
     slug: string;
     title: string;
     category: string;
+    categorySlug: string;
     image: string;
     badge: string;
     ratingLabel: string;
@@ -166,7 +168,7 @@ const catalog = products.map((p) => ({
           <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.title)}" class="h-full w-full object-cover" loading="lazy" />
         </a>
         <div class="flex flex-1 flex-col p-3.5 sm:p-4">
-          <p class="text-[11px] font-medium uppercase tracking-wider text-[#4F6FAE] dark:text-[#9BB8E8]">${escapeHtml(item.category)}</p>
+          <a href="/category/${escapeHtml(item.categorySlug)}" class="w-fit text-[11px] font-medium uppercase tracking-wider text-[#4F6FAE] hover:underline dark:text-[#9BB8E8]">${escapeHtml(item.category)}</a>
           <h2 class="mt-1 line-clamp-2 flex-1 font-display text-sm font-semibold sm:text-base">
             <a href="/product/${escapeHtml(item.slug)}" class="hover:underline">${escapeHtml(item.title)}</a>
           </h2>
