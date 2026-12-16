@@ -8,7 +8,7 @@ import {
   query,
   updateDoc,
 } from 'firebase/firestore';
-import { signInWithPopup, signOut } from 'firebase/auth';
+import { signInWithEmailAndPassword, signOut } from 'firebase/auth';
 import { ADMIN_EMAIL, getFirebaseClient, isFirebaseConfigured } from '@/lib/firebase';
 import type { Product, Suggestion, SuggestionStatus } from '@/types/product';
 
@@ -17,13 +17,13 @@ export function isAuthorizedAdmin(email?: string | null): boolean {
   return email.trim().toLowerCase() === ADMIN_EMAIL;
 }
 
-export async function signInAdmin() {
+export async function signInAdmin(email: string, password: string) {
   if (!isFirebaseConfigured) {
     throw new Error('Firebase environment variables are not configured yet.');
   }
-  const { auth, provider } = getFirebaseClient();
+  const { auth } = getFirebaseClient();
   if (!auth) throw new Error('Firebase Auth unavailable.');
-  const result = await signInWithPopup(auth, provider);
+  const result = await signInWithEmailAndPassword(auth, email.trim(), password);
   if (!isAuthorizedAdmin(result.user.email)) {
     await signOut(auth);
     throw new Error(`Access denied for ${result.user.email}. Only ${ADMIN_EMAIL} is authorized.`);

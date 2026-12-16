@@ -6,19 +6,43 @@ import { BADGES, CATEGORIES, PRICE_TIERS } from '@/types/product';
 <BaseLayout title="Admin — Gloss Gallery" noindex={true} hideNewsletterPopup={true}>
   <section class="mx-auto max-w-6xl px-4 py-8 sm:px-6">
     <!-- Auth Gate -->
-    <div id="admin-auth-gate" class="mx-auto max-w-md rounded-3xl border border-black/10 bg-white p-8 text-center shadow-sm dark:border-white/10 dark:bg-[#181B22]">
-      <h1 class="font-display text-2xl font-semibold">Gloss Gallery Admin</h1>
-      <p id="admin-auth-subtitle" class="mt-2 text-sm text-[#1A1C22]/75 dark:text-[#F2F0EB]/75">
-        Sign in with your authorized Google account to manage products and visitor suggestions.
+    <div id="admin-auth-gate" class="mx-auto max-w-md rounded-3xl border border-black/10 bg-white p-8 shadow-sm dark:border-white/10 dark:bg-[#181B22]">
+      <h1 class="text-center font-display text-2xl font-semibold">Gloss Gallery Admin</h1>
+      <p id="admin-auth-subtitle" class="mt-2 text-center text-sm text-[#1A1C22]/75 dark:text-[#F2F0EB]/75">
+        Sign in with your authorized admin email and password to manage products and visitor suggestions.
       </p>
       <p id="admin-auth-error" class="mt-3 hidden rounded-xl bg-red-500/10 p-3 text-xs text-red-500"></p>
-      <button
-        id="admin-signin-btn"
-        type="button"
-        class="mt-6 h-12 w-full rounded-xl bg-[#E8C9A0] px-5 text-sm font-semibold text-[#1A1C22] hover:bg-[#DFBA88] cursor-pointer"
-      >
-        Sign in with Google
-      </button>
+      <form id="admin-signin-form" class="mt-6 space-y-3">
+        <div>
+          <label for="admin-login-email" class="block text-xs font-medium mb-1">Admin Email</label>
+          <input
+            id="admin-login-email"
+            type="email"
+            required
+            autocomplete="email"
+            placeholder="admin@example.com"
+            class="h-11 w-full rounded-xl border border-black/15 bg-transparent px-3.5 text-sm outline-none focus:ring-2 focus:ring-[#E8C9A0] dark:border-white/15"
+          />
+        </div>
+        <div>
+          <label for="admin-login-password" class="block text-xs font-medium mb-1">Password</label>
+          <input
+            id="admin-login-password"
+            type="password"
+            required
+            autocomplete="current-password"
+            placeholder="Enter password"
+            class="h-11 w-full rounded-xl border border-black/15 bg-transparent px-3.5 text-sm outline-none focus:ring-2 focus:ring-[#E8C9A0] dark:border-white/15"
+          />
+        </div>
+        <button
+          id="admin-signin-btn"
+          type="submit"
+          class="mt-2 h-12 w-full rounded-xl bg-[#E8C9A0] px-5 text-sm font-semibold text-[#1A1C22] hover:bg-[#DFBA88] cursor-pointer"
+        >
+          Sign in
+        </button>
+      </form>
     </div>
 
     <!-- Admin Dashboard -->
@@ -253,6 +277,9 @@ import { BADGES, CATEGORIES, PRICE_TIERS } from '@/types/product';
   const authGate = document.getElementById('admin-auth-gate');
   const authSubtitle = document.getElementById('admin-auth-subtitle');
   const authError = document.getElementById('admin-auth-error');
+  const signInForm = document.getElementById('admin-signin-form') as HTMLFormElement | null;
+  const signInEmail = document.getElementById('admin-login-email') as HTMLInputElement | null;
+  const signInPassword = document.getElementById('admin-login-password') as HTMLInputElement | null;
   const signInBtn = document.getElementById('admin-signin-btn') as HTMLButtonElement | null;
   const dashboard = document.getElementById('admin-dashboard');
   const userEmailEl = document.getElementById('admin-user-email');
@@ -691,14 +718,25 @@ import { BADGES, CATEGORIES, PRICE_TIERS } from '@/types/product';
     }
   }
 
-  signInBtn?.addEventListener('click', async () => {
+  signInForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!signInEmail || !signInPassword) return;
     try {
       authError?.classList.add('hidden');
-      await signInAdmin();
+      if (signInBtn) {
+        signInBtn.disabled = true;
+        signInBtn.textContent = 'Signing in...';
+      }
+      await signInAdmin(signInEmail.value, signInPassword.value);
     } catch (err) {
       if (authError) {
         authError.textContent = err instanceof Error ? err.message : 'Sign-in failed.';
         authError.classList.remove('hidden');
+      }
+    } finally {
+      if (signInBtn) {
+        signInBtn.disabled = false;
+        signInBtn.textContent = 'Sign in';
       }
     }
   });
